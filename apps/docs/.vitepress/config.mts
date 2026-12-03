@@ -25,7 +25,7 @@ export default defineConfig({
         items: [
           { text: '安装与接入', link: '/guide' },
           { text: '主题与样式', link: '/theme' },
-          { text: '主题构建器', link: '/theme-builder' },
+          { text: '主题编辑器', link: '/theme-builder' },
           { text: '共享逻辑与存储', link: '/foundation' }
         ]
       },

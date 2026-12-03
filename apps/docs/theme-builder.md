@@ -1,7 +1,7 @@
 ---
-layout: page
+layout: false
 sidebar: false
-title: 主题构建器
+title: 主题编辑器
 ---
 
 <script setup lang="ts">
@@ -23,4 +23,4 @@ onBeforeUnmount(() => dispose?.())
 </script>
 
 <div ref="host"></div>
-<p v-if="failed" role="alert">主题构建器加载失败，请刷新后重试。</p>
+<p v-if="failed" role="alert">主题编辑器加载失败，请刷新后重试。</p>

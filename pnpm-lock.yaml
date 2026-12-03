@@ -41,6 +41,15 @@ importers:
 
   apps/docs:
     devDependencies:
+      '@heroui/react':
+        specifier: 3.2.8
+        version: 3.2.8(@internationalized/date@3.12.4)(@react-aria/ssr@3.10.1(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(@react-aria/utils@3.34.1(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(@react-spectrum/provider@3.11.1(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(@types/react-dom@19.2.2(@types/react@19.2.2))(@types/react@19.2.2)(react-aria-components@1.22.1(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(react-aria@3.53.1(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(tailwindcss@4.3.5)
+      tailwindcss:
+        specifier: 4.3.5
+        version: 4.3.5
+      '@csstools/color-helpers':
+        specifier: 5.1.0
+        version: 5.1.0
       '@lego/core':
         specifier: workspace:*
         version: link:../../packages/core

@@ -19,6 +19,7 @@ try {
     origin = server.resolvedUrls.local[0]
   }
   const page = await browser.newPage({ viewport: { width: 1366, height: 900 } })
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(origin).origin })
   page.setDefaultTimeout(10000)
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
@@ -60,22 +61,43 @@ try {
   await page.locator('.vp-doc a[href*="theme-builder"]').click()
   const canvas = page.locator('.theme-canvas')
   await canvas.waitFor()
+  await button('继续').click()
+  await canvas.getByText('验证账户', { exact: true }).waitFor()
+  const gallery = canvas.locator('.gallery-panel > div')
+  assert.equal(await gallery.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length), 3)
+  await page.getByRole('tablist', { name: '预览场景' }).getByRole('tab', { name: '邮件', exact: true }).click()
+  assert.equal(
+    await canvas.getByRole('link', { name: '打开邮件预览' }).getAttribute('href'),
+    'https://heroui.pro/templates/email'
+  )
+  await page.getByRole('tab', { name: '组件', exact: true }).click()
   assert.equal(await page.locator('iframe').count(), 0)
   const accent = () => page.locator('html').evaluate(el => getComputedStyle(el).getPropertyValue('--accent'))
   const original = await accent()
+  await button('强调色').click()
   await button('紫罗兰').click()
-  await button('深色预览').click()
+  await button('强调色：锁定数值').click()
+  await page.keyboard.press('Escape')
+  const previewAccent = () => canvas.evaluate(el => el.style.getPropertyValue('--accent'))
+  const purple = await previewAccent()
+  assert.match(purple, /oklch/)
+  await button('随机生成').click()
+  assert.equal(await previewAccent(), purple)
+  await button('撤销上一步').click()
+  await button('重做上一步').click()
+  await button('撤销上一步').click()
+  await button('切换模式').click()
   assert.equal(await canvas.getAttribute('data-theme'), 'dark')
   assert.equal(await accent(), original)
-  await page.getByRole('button', { name: /基础色调/ }).click()
-  await page.getByRole('option', { name: '暖灰' }).click()
-  await page.getByRole('slider').first().press('ArrowLeft')
-  await canvas.getByRole('tab', { name: '数据列表' }).click()
+  await button('圆角').click()
+  await page.getByRole('slider', { name: '圆角 (px)' }).press('ArrowLeft')
+  await page.keyboard.press('Escape')
+  await page.getByRole('tab', { name: '仪表盘' }).click()
   await canvas.getByRole('textbox').fill('草稿')
   await canvas.getByText('设计草稿').waitFor()
-  await button('导出 CSS').click()
-  const exported = page.getByRole('dialog').locator('pre')
-  assert.match(await exported.innerText(), /--accent: #7c3aed/)
+  await button('查看代码').click()
+  const exported = page.locator('.theme-code pre')
+  assert.ok((await exported.innerText()).includes('--accent: ' + purple + ';'))
   assert.match(await exported.innerText(), /--radius: 0.4375rem/)
   assert.match(await exported.innerText(), /data-theme="dark"/)
   const download = page.waitForEvent('download')
@@ -83,11 +105,17 @@ try {
   assert.equal((await download).suggestedFilename(), 'theme.css')
   await button('复制 CSS').click()
   await page.getByText('已复制', { exact: true }).waitFor()
-  await page.keyboard.press('Escape')
+  await button('关闭代码').click()
   await button('恢复默认').click()
   assert.equal(await canvas.evaluate(el => el.style.getPropertyValue('--accent')), '')
   for (const width of [390, 1366]) {
     await page.setViewportSize({ width, height: 900 })
+    if (width === 390) {
+      await button('编辑主题').click()
+      await button('薰衣草').click()
+      await button('完成').click()
+      assert.notEqual(await previewAccent(), '')
+    }
     assert.ok(
       await canvas.evaluate(
         el => el.scrollWidth <= el.clientWidth && document.documentElement.scrollWidth <= innerWidth

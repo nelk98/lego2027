@@ -16,7 +16,7 @@ Lego 的 Checkbox、RadioGroup、Select、TextField、NumberField 和 SearchFiel
 
 ## 自定义 Web 主题
 
-在[主题构建器](./theme-builder)中选择强调色、基础色调、字体和圆角，切换深浅模式检查效果。调整只影响当前预览。下载 CSS 后在应用入口按以下顺序引入。
+在[主题编辑器](./theme-builder)中选择强调色、基础色、字体和圆角，切换深浅模式检查效果。可选用预设、锁定参数后随机生成，或撤销上一步。通过「查看代码」复制 CSS，通过「分享」保存可还原当前参数的链接。下载 CSS 后在应用入口按以下顺序引入。
 
 ```tsx
 import '@lego/styles/web.css'
@@ -24,7 +24,9 @@ import '@lego/ui-web/components.css'
 import './theme.css'
 ```
 
-导出的文件只包含修改过的主题规则。字体使用设备已有字体。移除文件即可恢复 HeroUI 默认主题。
+「组件」预览移植自 [HeroUI 中文官网](https://heroui.com/cn/themes)的公开示例。仪表盘保留 Lego 本地示例，官方整页模板通过 HeroUI Pro 预览入口查看。
+
+导出的文件包含自定义主题所需的变量。字体使用设备已有字体。移除文件即可恢复 HeroUI 默认主题。
 
 ## 前台
 
