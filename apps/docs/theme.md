@@ -1,17 +1,31 @@
 # 主题与样式
 
-Web 组件页的主色菜单提供 16 种颜色。切换文档右上角的深浅模式，组件和弹层会同步变化。
-
 ## Web 与 Electron
 
-把主题设置在 html 上，让挂到 body 的弹窗也能继承颜色。切换时移除旧模式和主色类，保留其他类。
+引入 `@lego/styles/web.css` 即可使用 HeroUI 的完整默认主题、基础样式和组件样式。入口包含 Tailwind Preflight，会重置宿主页面的标题和表单等元素。
+
+默认使用浅色。在 html 上设置模式，页面和挂到 body 的弹层会同步变化。文档示例直接跟随站点的深浅模式。
 
 ```html
-<html class="lego-theme lego-dark lego-violet" data-theme="dark"></html>
+<html data-theme="dark"></html>
 ```
 
-通过 `@lego/core/theme` 的 `accents`、`accentLabels`、`modes` 获取选项。默认蓝色浅色。自定义样式使用 `--lego-surface`、`--lego-text` 和 `--lego-accent`，主色填充上的文字使用 `--lego-on-accent`。
+Web 已移除 Lego 主色类、颜色工具类和 `--lego-*` 变量。卡片使用 `--surface` 和 `--surface-foreground`，强调色使用 `--accent` 和 `--accent-foreground`。
+
+Lego 的 Checkbox、RadioGroup、Select、TextField、NumberField 和 SearchField 在 HeroUI 默认的 Surface 或 Card 内自动使用 `secondary` 变体。普通容器只设置背景色不会提供 React 层级上下文。
+
+## 自定义 Web 主题
+
+在[主题构建器](./theme-builder)中选择强调色、基础色调、字体和圆角，切换深浅模式检查效果。调整只影响当前预览。下载 CSS 后在应用入口按以下顺序引入。
+
+```tsx
+import '@lego/styles/web.css'
+import '@lego/ui-web/components.css'
+import './theme.css'
+```
+
+导出的文件只包含修改过的主题规则。字体使用设备已有字体。移除文件即可恢复 HeroUI 默认主题。
 
 ## 前台
 
-Taro 将相同的类挂在页面容器上，UnoCSS 的 `presetLegoMobile()` 从 `@lego/styles/uno` 导入。React Native 通过 `@lego/styles/native` 的 `getNativeTheme(theme)` 获取十六进制语义色。
+Taro 将如 `lego-theme lego-dark lego-violet` 的主题类挂在页面容器上，UnoCSS 的 `presetLegoMobile()` 从 `@lego/styles/uno` 导入。React Native 通过 `@lego/styles/native` 的 `getNativeTheme(theme)` 获取十六进制语义色。

@@ -1,27 +1,15 @@
-@use '@lego/styles/tokens.scss' as lego;
-
 * {
   box-sizing: border-box;
 }
 body {
   margin: 0;
-  background: lego.theme(bg);
-  color: lego.theme(text);
+  background: var(--background);
+  color: var(--foreground);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
 }
-button {
-  cursor: pointer;
-}
-button:disabled {
-  cursor: not-allowed;
-}
-button:focus-visible {
-  outline: 2px solid lego.theme(accent-ink);
-  outline-offset: 3px;
-}
 .mast {
-  border-bottom: 1px solid lego.theme(border);
-  background: lego.theme(surface);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
 }
 .mast-inner,
 .studio main,
@@ -56,17 +44,17 @@ button:focus-visible {
   place-items: center;
   width: 28px;
   height: 28px;
-  background: lego.theme(text);
-  color: lego.theme(surface);
+  background: var(--foreground);
+  color: var(--surface);
   font: bold 21px/1 monospace;
   border-radius: 7px;
 }
 .divider {
-  color: lego.theme(border);
+  color: var(--border);
   font-weight: 400;
 }
 .mast-title {
-  color: lego.theme(muted);
+  color: var(--muted);
   font-weight: 500;
   font-size: 13px;
   letter-spacing: 0.04em;
@@ -88,11 +76,11 @@ button:focus-visible {
   font-size: 10px;
 }
 .runtime {
-  border: 1px solid lego.theme(border);
+  border: 1px solid var(--border);
   border-radius: 20px;
   padding: 5px 10px;
   gap: 7px;
-  color: lego.theme(muted);
+  color: var(--muted);
 }
 .runtime i,
 .kicker i,
@@ -100,7 +88,7 @@ button:focus-visible {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: lego.theme(accent);
+  background: var(--accent);
 }
 .hero {
   display: flex;
@@ -112,11 +100,11 @@ button:focus-visible {
 .stack-drawing {
   width: 200px;
   flex-shrink: 0;
-  color: lego.theme(muted);
+  color: var(--muted);
 }
 .kicker {
   gap: 8px;
-  color: lego.theme(muted);
+  color: var(--muted);
   margin: 0 0 12px;
 }
 .kicker i {
@@ -132,10 +120,11 @@ button:focus-visible {
   margin: 0;
 }
 .hero h1 span {
-  color: lego.theme(accent-ink);
+  color: var(--accent);
   padding-left: 2px;
 }
 .intro {
+  color: var(--muted);
   margin: 12px 0 0;
   font-size: 14px;
   line-height: 1.6;
@@ -147,13 +136,13 @@ button:focus-visible {
 }
 .panel {
   padding: 24px;
-  border: 1px solid lego.theme(border);
+  border: 1px solid var(--border);
   border-radius: 14px;
-  background: lego.theme(surface);
+  background: var(--surface);
   min-width: 0;
 }
 .panel-no {
-  color: lego.theme(muted);
+  color: var(--muted);
   font-size: 10px;
   line-height: 1.4;
 }
@@ -184,11 +173,10 @@ button:focus-visible {
   padding: 3px;
   gap: 3px;
   border-radius: 9px;
-  background: lego.theme(bg);
-  border: 1px solid lego.theme(border);
+  background: var(--background);
+  border: 1px solid var(--border);
 }
-.switcher button,
-.swatches button {
+.switcher button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -196,67 +184,40 @@ button:focus-visible {
   min-height: 37px;
   font-size: 13px;
   border-radius: 6px;
-  color: lego.theme(muted);
+  color: var(--muted);
 }
 .switcher button[aria-pressed='true'] {
-  color: lego.theme(text);
-  background: lego.theme(surface);
+  color: var(--foreground);
+  background: var(--surface);
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.12);
   font-weight: 650;
 }
 .switcher button span {
   font-size: 19px;
 }
-.swatches {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(66px, 1fr));
-  gap: 6px;
-}
-.swatches button {
-  flex: 1;
-  border: 1px solid lego.theme(border);
-  min-height: 37px;
-}
-.swatches button[aria-pressed='true'] {
-  border-color: lego.theme(accent-ink);
-  background: color-mix(in srgb, lego.theme(accent) 8%, lego.theme(surface));
-  color: lego.theme(text);
-}
-.swatches i {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-}
-.swatches i.lego-theme {
-  background: lego.theme(accent);
-}
 .save-line,
 .state-row {
   justify-content: space-between;
   gap: 8px;
   font-size: 12px;
-  color: lego.theme(muted);
+  color: var(--muted);
 }
 .save-line {
-  border-top: 1px solid lego.theme(border);
+  border-top: 1px solid var(--border);
   padding-top: 15px;
   margin-top: auto;
 }
-.save-line button {
-  color: lego.theme(accent-ink);
-  font-weight: 600;
-}
 .preview-stage {
-  background-color: lego.theme(bg);
-  background-image: radial-gradient(lego.theme(border) 0.8px, transparent 0.8px);
+  background-color: var(--background);
+  background-image: radial-gradient(var(--border) 0.8px, transparent 0.8px);
   background-size: 9px 9px;
-  border: 1px solid lego.theme(border);
+  border: 1px solid var(--border);
   border-radius: 10px;
   padding: 24px;
 }
 .sample {
-  border: 1px solid lego.theme(border);
-  background: lego.theme(surface);
+  border: 1px solid var(--border);
+  background: var(--surface);
   border-radius: 10px;
   padding: 17px 20px;
   box-shadow: 0 3px 8px rgb(0 0 0 / 0.04);
@@ -264,7 +225,7 @@ button:focus-visible {
 .sample-meta {
   gap: 6px;
   font-size: 9px;
-  color: lego.theme(muted);
+  color: var(--muted);
 }
 .sample h3 {
   font-size: 18px;
@@ -274,7 +235,7 @@ button:focus-visible {
 .sample p {
   font-size: 13px;
   margin: 0 0 12px;
-  color: lego.theme(muted);
+  color: var(--muted);
 }
 .state-row {
   margin-top: 14px;
@@ -298,18 +259,18 @@ button:focus-visible {
   display: block;
   height: 27px;
   border-radius: 5px;
-  border: 1px solid lego.theme(border);
+  border: 1px solid var(--border);
 }
 .token code {
   display: block;
-  color: lego.theme(muted);
+  color: var(--muted);
   font-size: 11px;
   margin-top: 4px;
 }
 .studio footer {
-  border-top: 1px solid lego.theme(border);
+  border-top: 1px solid var(--border);
   min-height: 50px;
-  color: lego.theme(muted);
+  color: var(--muted);
   gap: 10px;
 }
 .studio footer b {
@@ -360,10 +321,7 @@ button:focus-visible {
   background: transparent;
 }
 .studio .switcher button[aria-pressed='true'] {
-  background: lego.theme(surface);
-}
-.studio .swatches button:not([aria-pressed='true']) {
-  background: lego.theme(surface);
+  background: var(--surface);
 }
 .state-buttons {
   display: flex;
@@ -381,5 +339,5 @@ button:focus-visible {
   gap: 0.7rem;
   max-width: 36rem;
   padding: 0.65rem 0;
-  border-top: 1px solid lego.theme(border);
+  border-top: 1px solid var(--border);
 }

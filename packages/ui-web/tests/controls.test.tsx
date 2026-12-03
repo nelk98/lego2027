@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { Surface } from '@heroui/react/surface'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { Button, Checkbox, ConfigProvider } from '@lego/ui-web'
@@ -42,4 +43,17 @@ describe('React 组件公共契约', () => {
     expect(check.checked).toBe(true)
     expect(check.disabled).toBe(true)
   })
+})
+
+it('默认 Surface 内使用 secondary，页面上的复选框保持原样', () => {
+  const { container } = render(
+    <>
+      <Checkbox label="页面" />
+      <Surface>
+        <Checkbox label="卡片" />
+      </Surface>
+    </>
+  )
+  expect(container.querySelector('.surface .checkbox--secondary')).not.toBeNull()
+  expect(container.querySelectorAll('.checkbox--secondary')).toHaveLength(1)
 })

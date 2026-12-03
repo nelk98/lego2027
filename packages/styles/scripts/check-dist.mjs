@@ -14,11 +14,9 @@ for (const selector of [
   '.checkbox__control',
   '.modal__dialog',
   '.button--primary',
-  '.bg-lego-accent',
-  '.text-lego-muted',
-  '.lego-theme.lego-dark'
+  '.card',
+  '.dark'
 ]) {
   assert.ok(css.includes(selector), 'Missing CSS selector ' + selector)
 }
-// Tailwind's preflight resets headings and native form controls on the host.
-assert.doesNotMatch(css, /h1,h2,h3,h4,h5,h6|button,input,optgroup,select/, 'Global preflight was bundled')
+assert.doesNotMatch(css, /--lego-/)

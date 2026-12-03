@@ -1,0 +1,198 @@
+// 只适配 VitePress 变量。HeroUI 在根节点响应站点的 .dark，弹层也继承同一主题。
+html:root {
+  --vp-c-bg: var(--background);
+  --vp-c-bg-alt: var(--surface);
+  --vp-c-bg-soft: var(--surface-secondary);
+  --vp-c-bg-elv: var(--overlay);
+  --vp-c-text-1: var(--foreground);
+  --vp-c-text-2: var(--muted);
+  --vp-c-text-3: var(--muted);
+  --vp-c-border: var(--border);
+  --vp-c-divider: var(--separator);
+  --vp-c-gutter: var(--border);
+  --vp-c-default-1: var(--default-hover);
+  --vp-c-default-2: var(--default-hover);
+  --vp-c-default-3: var(--default);
+  --vp-c-default-soft: var(--default-soft);
+
+  @each $name, $token in (brand: accent, tip: accent, success: success, warning: warning, danger: danger) {
+    --vp-c-#{$name}-1: var(--#{$token}-soft-foreground);
+    --vp-c-#{$name}-2: var(--#{$token}-hover);
+    --vp-c-#{$name}-3: var(--#{$token});
+    --vp-c-#{$name}-soft: var(--#{$token}-soft);
+  }
+
+  --vp-button-brand-text: var(--accent-foreground);
+  --vp-button-brand-hover-text: var(--accent-foreground);
+  --vp-button-brand-active-text: var(--accent-foreground);
+  --vp-button-brand-active-bg: var(--accent-hover);
+  --vp-home-hero-name-color: var(--accent);
+  --vp-code-bg: var(--default);
+  --vp-code-color: var(--default-foreground);
+  --vp-code-block-bg: var(--surface);
+  --vp-backdrop-bg-color: var(--backdrop);
+  --vp-local-search-bg: var(--overlay);
+  --vp-local-search-result-bg: var(--surface);
+  --vp-local-search-result-selected-bg: var(--accent-soft);
+  --vp-local-search-highlight-bg: var(--accent);
+  --vp-local-search-highlight-text: var(--accent-foreground);
+}
+
+// VitePress 组件带 scoped 样式，站点规则限定在对应容器内。
+#app {
+  .VPFeature,
+  .VPDocFooter .pager-link,
+  .vp-doc div[class*='language-'] {
+    background: var(--surface);
+  }
+
+  .VPFeature,
+  .VPDocFooter .pager-link,
+  .vp-doc div[class*='language-'] {
+    border: var(--border-width) solid var(--separator);
+    border-radius: calc(3 * var(--radius));
+    box-shadow: var(--surface-shadow);
+  }
+
+  .VPFeature:hover,
+  .VPDocFooter .pager-link:hover {
+    border-color: var(--accent);
+  }
+
+  .VPHomeHero .VPButton {
+    border-radius: 9999px;
+    font-weight: 500;
+  }
+
+  .VPNavBarSearch .DocSearch-Button {
+    background: var(--surface);
+    border-radius: var(--field-radius);
+    box-shadow: var(--field-shadow);
+  }
+
+  .VPSidebarItem.is-link > .item {
+    margin-block: 2px;
+    border-radius: var(--field-radius);
+
+    > .link {
+      padding: 2px 12px;
+    }
+    &:hover {
+      background: var(--default-soft);
+    }
+  }
+
+  .VPSidebarItem.is-active > .item {
+    background: var(--accent-soft);
+    .text {
+      color: var(--accent-soft-foreground);
+    }
+  }
+
+  .vp-doc div[class*='language-'] {
+    margin-inline: 0;
+  }
+  .vp-doc :not(pre) > code {
+    border-radius: var(--radius);
+  }
+  .vp-doc tr {
+    background: var(--surface);
+  }
+  .vp-doc th {
+    background: var(--surface-secondary);
+    color: var(--foreground);
+  }
+}
+
+@media (min-width: 768px) {
+  .VPLocalSearchBox .shell {
+    border-radius: calc(3 * var(--radius));
+    box-shadow: var(--overlay-shadow);
+  }
+}
+
+// 两个库都有 .menu 和 .link。撤回 HeroUI 组件层在站点导航上的规则，保留示例和弹层。
+@layer components {
+  #app :is(.VPNav, .VPLocalNav, .VPSidebar) :is(.menu, .link) {
+    all: revert-layer;
+  }
+}
+
+#app .VPHomeHero :is(.main, .text, .tagline) {
+  max-width: 100%;
+  text-wrap: balance;
+}
+
+#app .vp-doc table code {
+  white-space: nowrap;
+}
+
+@media (max-width: 639px) {
+  #app .vp-doc :is(th, td) {
+    padding: 8px 6px;
+    font-size: 13px;
+  }
+}
+
+// API 表中的长联合类型允许换行，避免把默认值和说明挤出正文。
+#app .vp-doc #api ~ table {
+  display: table;
+  table-layout: fixed;
+  width: 100%;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  code {
+    white-space: normal;
+  }
+  th,
+  td {
+    padding: 10px 12px;
+    vertical-align: top;
+  }
+  th:nth-child(1) {
+    width: 24%;
+  }
+  th:nth-child(2) {
+    width: 31%;
+  }
+  th:nth-child(3) {
+    width: 15%;
+  }
+
+  @media (max-width: 639px) {
+    display: block;
+    thead {
+      position: absolute;
+      clip-path: inset(50%);
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+    tbody,
+    tr,
+    td {
+      display: block;
+    }
+    tr {
+      margin-bottom: 12px;
+      padding: 12px;
+      border: 1px solid var(--separator);
+      border-radius: var(--field-radius);
+    }
+    td {
+      border: 0;
+      padding: 2px 0;
+    }
+    td:first-child {
+      font-weight: 600;
+    }
+    td:nth-child(2)::before {
+      content: '类型　';
+      color: var(--muted);
+    }
+    td:nth-child(3)::before {
+      content: '默认值　';
+      color: var(--muted);
+    }
+  }
+}

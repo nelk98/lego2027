@@ -68,6 +68,9 @@ importers:
       sass:
         specifier: 1.108.2
         version: 1.108.2
+      shiki:
+        specifier: 2.5.0
+        version: 2.5.0
       typescript:
         specifier: 5.8.3
         version: 5.8.3

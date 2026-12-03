@@ -49,16 +49,13 @@ async function verify(app, run) {
     await new Promise(r => server.close(r))
   }
 }
-async function exercisePalette(page, mobile) {
-  const themeRoot = mobile ? '.lab.lego-theme' : 'html.lego-theme'
-  const buttons = page.locator(mobile ? '.lab-colors .lego-choice' : '.swatches button')
+async function exercisePalette(page) {
+  const themeRoot = '.lab.lego-theme'
+  const buttons = page.locator('.lab-colors .lego-choice')
   await buttons.first().waitFor()
   assert.equal(await buttons.count(), accents.length)
   for (const [index, mode] of modes.entries()) {
-    await page
-      .locator(mobile ? '.lab-options:not(.lab-colors) .lego-choice' : '.switcher button')
-      .nth(index)
-      .click()
+    await page.locator('.lab-options:not(.lab-colors) .lego-choice').nth(index).click()
     for (const [i, color] of accents.entries()) {
       const selector = themeRoot + '.lego-' + mode + '.lego-' + color
       await buttons.nth(i).click()
@@ -72,7 +69,7 @@ async function exercisePalette(page, mobile) {
       })
       assert.ok(raw.length > 0)
       assert.equal(accent, raw, color + '/' + mode)
-      if (mobile) {
+      {
         // 某些 Taro H5 控件使用 [disabled] 选择器，传入字符串 false 也可能覆盖主题前景色。
         const choice = buttons.nth(i)
         assert.equal(await choice.getAttribute('disabled'), null)
@@ -86,7 +83,7 @@ async function exercisePalette(page, mobile) {
       }
     }
     // 说明文字的颜色由工具类提供。用未挂载的 style 对象将 token 转成浏览器的颜色表示。
-    const [actual, expected] = await page.locator(mobile ? '.lab-description' : '.intro').evaluate(el => {
+    const [actual, expected] = await page.locator('.lab-description').evaluate(el => {
       const css = getComputedStyle(el)
       const probe = document.createElement('span')
       probe.style.color = css.getPropertyValue('--lego-muted').trim()
@@ -98,7 +95,13 @@ async function exercisePalette(page, mobile) {
 }
 try {
   await verify('apps/web/.cache/build', async page => {
-    await exercisePalette(page, false)
+    for (const [index, mode] of modes.entries()) {
+      await page.locator('.switcher button').nth(index).click()
+      await page.locator('html[data-theme=' + mode + ']').waitFor()
+      await page.reload()
+      await page.locator('html[data-theme=' + mode + ']').waitFor()
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    }
     await checkWebControls(page)
     const trigger = page.getByRole('button', { name: '打开对话框' })
     await trigger.click()
@@ -108,7 +111,7 @@ try {
     assert.equal(await trigger.evaluate(el => el === document.activeElement), true)
   })
   await verify('apps/mobile/.cache/build/h5', async page => {
-    await exercisePalette(page, true)
+    await exercisePalette(page)
     assert.equal(
       await page
         .locator('.lab-options')

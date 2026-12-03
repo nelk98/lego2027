@@ -4,37 +4,9 @@
   isolation: isolate;
 }
 
-.lego-demo {
-  margin: 24px 0;
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 16px;
-  background: var(--lego-surface);
-  color: var(--lego-text);
-}
-.lego-demo-toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid var(--vp-c-divider);
-  padding: 10px 20px;
-  font-size: 14px;
-  color: var(--lego-muted);
-  select {
-    appearance: auto;
-    color: var(--lego-text);
-  }
-}
-.lego-demo-stage {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 16px;
-  min-height: 140px;
-  padding: 24px;
-}
 // VitePress 的表单重置没有 CSS 层。只对示例控件及传送到 body 的弹层恢复 HeroUI 层。
-.lego-demo-stage button,
-.lego-theme .modal__dialog button {
+#app .demo-layout :is(button, input, textarea, h2, h3, p, a, ul, li, table, th, td, tr),
+.modal__dialog button {
   all: revert-layer;
 }
 .lego-phone {
@@ -46,4 +18,189 @@
 .lego-h5-launch {
   color: var(--vp-c-brand-1);
   text-decoration: underline;
+}
+
+// 预览模拟页面层。示例内部的 Card / Surface 仍可自行提供字段上下文。
+#app .lego-demo {
+  --demo-frame: var(--background-secondary);
+  margin: 24px 0;
+  padding: var(--radius);
+  border-radius: calc(2.5 * var(--radius));
+  background: var(--demo-frame);
+  color: var(--foreground);
+
+  .lego-demo-code div[class*='language-'] {
+    margin: 0;
+    background: transparent;
+    box-shadow: none;
+    border: none;
+    border-radius: var(--radius);
+    pre {
+      padding: 16px 0;
+    }
+    code {
+      padding-inline: 12px;
+      counter-reset: line;
+    }
+    .line::before {
+      counter-increment: line;
+      content: counter(line);
+      display: inline-block;
+      width: 2ch;
+      margin-right: 1.5em;
+      text-align: right;
+      color: var(--muted);
+      user-select: none;
+    }
+    .lang {
+      display: none;
+    }
+    button.copy {
+      opacity: 1;
+    }
+  }
+
+  container-type: inline-size;
+  .demo-layout {
+    position: relative;
+    display: flex;
+    min-height: 340px;
+    background: var(--background);
+    border-radius: calc(1.75 * var(--radius));
+  }
+  .demo-settings {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 1;
+  }
+  .demo-controls {
+    flex: 0 0 240px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 12px 16px 24px;
+    min-width: 0;
+    &[hidden] {
+      display: none;
+    }
+    > .button {
+      align-self: flex-start;
+      margin-left: -8px;
+    }
+    .demo-choice {
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+    }
+    .demo-choice > span,
+    .switch .label {
+      font: 12px/1.5 var(--vp-font-family-mono);
+      color: var(--muted);
+    }
+    .select,
+    .select__trigger,
+    .switch,
+    .switch__content,
+    .tabs__list-container {
+      width: 100%;
+    }
+    .switch__content {
+      flex-direction: row-reverse;
+      justify-content: space-between;
+    }
+    .tabs__panel {
+      display: none;
+    }
+  }
+  .lego-demo-source {
+    position: relative;
+  }
+  .lego-demo-actions {
+    display: flex;
+    justify-content: center;
+    padding: 8px 0 16px;
+    button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--surface-foreground);
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 20px;
+      scroll-margin-block: 120px 32px;
+      &:hover {
+        background: var(--surface-hover);
+      }
+      &:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+      &::after {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border: solid currentColor;
+        border-width: 0 1.5px 1.5px 0;
+        transform: translateY(-2px) rotate(45deg);
+      }
+      &[aria-expanded='true']::after {
+        transform: translateY(2px) rotate(225deg);
+      }
+    }
+  }
+  [data-expanded='false'] {
+    .lego-demo-code {
+      height: 120px;
+      overflow: hidden;
+      mask-image: linear-gradient(to bottom, black 4%, transparent 95%);
+      pre {
+        overflow: hidden;
+      }
+      button.copy {
+        display: none;
+      }
+    }
+    .lego-demo-actions {
+      position: absolute;
+      inset: auto 0 0;
+    }
+  }
+  @container (max-width:570px) {
+    .demo-layout {
+      flex-direction: column;
+      min-height: 240px;
+    }
+    .demo-controls {
+      flex: auto;
+      border-top: 1px solid var(--separator);
+    }
+    .lego-demo-stage {
+      min-height: 240px;
+      padding: 48px 16px;
+    }
+  }
+}
+#app .lego-demo-stage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  align-content: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  flex: 1;
+  min-width: 0;
+  padding: 32px 24px;
+  border-radius: calc(1.75 * var(--radius));
+  background: var(--background);
+
+  > * {
+    max-width: 100%;
+  }
+  > :is(.text-field, .textfield, .search-field, .number-field):only-child {
+    width: min(100%, 256px);
+  }
 }

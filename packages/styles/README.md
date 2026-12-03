@@ -1,6 +1,6 @@
 # @lego/styles
 
-Web、Electron、Taro、React Native 共用 16 套主色与浅深模式。各端只加载对应入口。
+Web 与 Electron 使用 HeroUI 完整默认主题。Taro 与 React Native 共用 16 套主色与浅深模式。各端只加载对应入口。
 
 | 入口                       | 用途                    | 工作区                                              | npm 包                             |
 | -------------------------- | ----------------------- | --------------------------------------------------- | ---------------------------------- |
@@ -11,6 +11,8 @@ Web、Electron、Taro、React Native 共用 16 套主色与浅深模式。各端
 | `@lego/styles/native`      | React Native            | 纯 TS 语义色                                        | ESM 和类型声明                     |
 
 原生端可调用 `getNativeTheme({ accent: 'teal', mode: 'dark' })`，将返回的 `background`、`text`、`accent` 等十六进制颜色传给原生控件。修改 `src/mobile.css` 的色板后运行 `pnpm --filter @lego/styles tokens:native` 同步原生色值。Vitest 会逐项比较 32 套配色。
+
+Web 在 html 上设置 `data-theme="dark"` 切换深色，默认浅色。使用 HeroUI 的 `--surface`、`--default`、`--accent` 等变量。Web 入口不再提供 Lego 色板和工具类。
 
 ## 移动端 UnoCSS 预设
 
@@ -24,11 +26,11 @@ const webpackChain = chain => {
 }
 ```
 
-预设包含三个布局类 `flex`、`items-center`、`justify-between`，以及与 Web 入口同名的八个语义颜色工具类。只生成源码中实际使用的类，类名应静态写在 TSX 中。预设没有 reset，也未启用完整的 Wind 工具集。组件包导出的 CSS 可以独立使用。
+预设包含三个布局类 `flex`、`items-center`、`justify-between`，以及八个语义颜色工具类。只生成源码中实际使用的类，类名应静态写在 TSX 中。预设没有 reset，也未启用完整的 Wind 工具集。组件包导出的 CSS 可以独立使用。
 
-## 应用主题
+## Taro 主题
 
-在页面最外层元素同时设置三个类，例如 `lego-theme lego-dark lego-green`。在 Web 上将主题挂在 `html` 上可覆盖传送到 `body` 的 Dialog。在使用 HeroUI 自带的次级表面、输入状态等样式时，在同一元素同步设置 `data-theme="dark"` 或 `data-theme="light"`。
+在页面最外层元素同时设置三个类，例如 `lego-theme lego-dark lego-green`。
 
 | 类       | 取值                                                     |
 | -------- | -------------------------------------------------------- |
@@ -48,10 +50,6 @@ const webpackChain = chain => {
 | `--lego-on-accent`                        | 放在主色填充上的文字。                                                    |
 | `--lego-accent-hover`                     | 按钮悬停填充，与相同的 `--lego-on-accent` 配对。                          |
 
-Web 入口同时映射 HeroUI 的 `--accent`、`--accent-foreground`、`--background`、`--foreground` 等变量。
-
-Web 发布产物包含 Web 组件使用的 HeroUI v3 样式（Button、Modal、Select、ListBox、Radio、Switch 和 Checkbox） 和八个常用工具类，例如 `bg-lego-surface`、`text-lego-muted`。宿主自定义的其他 Tailwind 类需要通过宿主的样式入口构建。移动入口只包含类选择器和主题变量，避免将 Tailwind 的浏览器重置和 HeroUI 的 DOM 选择器带入 WXSS。
-
 Sass 使用示例（支持包子路径的 Sass 构建器）：
 
 ```scss
@@ -68,13 +66,13 @@ Sass 使用示例（支持包子路径的 Sass 构建器）：
 
 对照 [lego-1 的样式目录](https://github.com/nelk98/lego-1/tree/f3f3dba61e258d69d81e591ddfd0716dc4a07a47/shared/src/style) 的八个文件。
 
-| 原文件                             | 处理和原因                                                                                                                                    |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `theme.scss`、`color.scss`         | 保留亮暗语义、深色背景以及全部 16 种主色。每个主色都保留旧库两种模式下各自的 11 个色阶和默认填充色。改用普通类管理主题，供 Web 和 Taro 使用。 |
-| `functions.scss`、`variables.scss` | 保留 Sass 函数读取 CSS 变量和语义别名的做法。新模块使用 `--lego-` 命名且不会产生全局规则。旧包的未定义依赖不对外承诺。                        |
-| `web.scss`、`mobile.scss`          | 保留双入口。Web 使用 HeroUI 的 Tailwind v4 构建链；移动端把背景和文字样式限定在页面主题容器，不覆盖每个原生控件。                             |
-| `preflight.css`                    | 移除旧版本快照。两个入口均不加载 preflight，以免重置宿主的标题、链接和表单。                                                                  |
-| `a.scss`                           | 跳过直播、促销、渐变等业务 token。当前基础组件未消费这些值。                                                                                  |
+| 原文件                             | 处理和原因                                                                                                                             |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `theme.scss`、`color.scss`         | 保留亮暗语义、深色背景以及全部 16 种主色。每个主色都保留旧库两种模式下各自的 11 个色阶和默认填充色。改用普通类管理主题，供 Taro 使用。 |
+| `functions.scss`、`variables.scss` | 保留 Sass 函数读取 CSS 变量和语义别名的做法。新模块使用 `--lego-` 命名且不会产生全局规则。旧包的未定义依赖不对外承诺。                 |
+| `web.scss`、`mobile.scss`          | 保留双入口。Web 使用 HeroUI 的 Tailwind v4 构建链；移动端把背景和文字样式限定在页面主题容器，不覆盖每个原生控件。                      |
+| `preflight.css`                    | 移除旧版本快照。Web 随 HeroUI 加载 Tailwind Preflight，会重置宿主的标题、链接和表单。移动端不加载。                                    |
+| `a.scss`                           | 跳过直播、促销、渐变等业务 token。当前基础组件未消费这些值。                                                                           |
 
 ## 验证
 

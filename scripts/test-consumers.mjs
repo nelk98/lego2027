@@ -40,6 +40,14 @@ try {
       for (const name of Object.keys(pkg[section] ?? {})) if (name in overrides) pkg[section][name] = overrides[name]
     write(path, pkg)
   }
+  // 在独立消费端编译并打包文档示例，校验发布包的类型和运行时导出。
+  const webSrc = join(dir, 'apps/web/src')
+  cpSync(join(root, 'apps/docs/web'), join(webSrc, 'examples'), { recursive: true })
+  const entry = join(webSrc, 'main.tsx')
+  writeFileSync(
+    entry,
+    readFileSync(entry, 'utf8') + "\nObject.assign(window, { examples: import.meta.glob('./examples/*/*.tsx') })\n"
+  )
   const original = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
   write(join(dir, 'package.json'), {
     name: 'lego-package-consumers',

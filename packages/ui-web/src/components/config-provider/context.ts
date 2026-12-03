@@ -1,3 +1,4 @@
+import { SurfaceContext } from '@heroui/react/surface'
 import { createContext, useContext } from 'react'
 
 export type ControlSize = 'small' | 'medium' | 'large'
@@ -14,3 +15,8 @@ export function useControlConfig(props: ControlConfig) {
 }
 
 export const heroSize = { small: 'sm', medium: 'md', large: 'lg' } as const
+
+/** 默认 Surface 与 field 同色。仅在这一层使用 HeroUI 的 secondary 控件，其余层保留原生默认值。 */
+export function useFieldVariant() {
+  return useContext(SurfaceContext).variant === 'default' ? 'secondary' : undefined
+}

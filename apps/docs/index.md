@@ -10,11 +10,11 @@ hero:
       link: /guide
     - theme: alt
       text: 试用组件
-      link: /web/button/
+      link: /web/
 features:
   - title: Web 与 Electron
     details: 在文档中操作 HeroUI 控件，查看同一份 TSX 示例源码。
-    link: /web/button/
+    link: /web/
   - title: H5、小程序与原生
     details: 了解 Taro 与 React Native 的控件及各端调试方式。
     link: /mobile

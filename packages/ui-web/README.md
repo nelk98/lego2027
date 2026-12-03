@@ -1,5 +1,7 @@
 # @lego/ui-web
 
+[分类目录与可运行示例](../../apps/docs/web/index.md)覆盖表单、展示、导航和反馈。TextField、NumberField 和 SearchField 会继承禁用设置及默认 Surface 层级，显式属性优先。表格、分页和导航支持数据配置，卡片、提示和进度组件可直接传入内容。包根导出对应 Props 类型，并保留 HeroUI 子组件。
+
 供 Web 和 Electron 渲染进程使用的 React 组件。Button、Checkbox、Switch、RadioGroup、Select 与 Dialog 使用 HeroUI React 3 的对应控件。Lego 的扩展包括加载状态、表单选项数组、带标题和操作区的受控弹窗，可直接使用的确认弹窗，以及 ConfigProvider 提供的禁用状态和按钮尺寸。
 
 ```tsx

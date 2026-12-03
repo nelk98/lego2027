@@ -1,3 +1,6 @@
+import { controls as playgrounds } from '../apps/docs/.vitepress/controls.ts'
+import { readdirSync } from 'node:fs'
+import catalog from '../apps/docs/.vitepress/catalog.ts'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
@@ -19,34 +22,173 @@ try {
   page.setDefaultTimeout(10000)
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
-  const stage = page.locator('.lego-demo-stage')
+  const example = (name = 'demo') => page.locator('[data-example="' + name + '"]')
+  const stage = example().locator('.lego-demo-stage')
   const button = name => page.getByRole('button', { name, exact: true })
   async function go(slug) {
     await page
       .locator('.VPSidebar a[href$="/web/' + slug + '/"]')
       .first()
       .click()
+    const title = Object.assign({}, ...Object.values(catalog))[slug].split(' ')[0]
+    await page
+      .locator('h1')
+      .filter({ hasText: new RegExp('^' + title + ' ') })
+      .waitFor()
     await stage.locator(':scope > *:visible').first().waitFor()
-    await page.locator('.vp-doc pre').filter({ hasText: '@lego/ui-web' }).waitFor()
+    await page.locator('.vp-doc pre').filter({ hasText: '@lego/ui-web' }).nth(1).waitFor({ state: 'attached' })
   }
+  // 直接访问没有 React 示例的页面，验证站点主题无需等待示例加载。
+  async function background(selector, token) {
+    const [actual, expected] = await page
+      .locator(selector)
+      .first()
+      .evaluate((el, token) => {
+        const probe = document.createElement('span')
+        probe.style.backgroundColor = 'var(' + token + ')'
+        document.body.append(probe)
+        const expected = getComputedStyle(probe).backgroundColor
+        probe.remove()
+        return [getComputedStyle(el).backgroundColor, expected]
+      }, token)
+    assert.notEqual(expected, 'rgba(0, 0, 0, 0)', token)
+    assert.equal(actual, expected, selector)
+    return actual
+  }
+  await page.goto(new URL('theme.html', origin).href)
+  assert.equal(await page.locator('.vp-doc a[href*="theme-builder"]').count(), 1)
+  await page.locator('.vp-doc a[href*="theme-builder"]').click()
+  const canvas = page.locator('.theme-canvas')
+  await canvas.waitFor()
+  assert.equal(await page.locator('iframe').count(), 0)
+  const accent = () => page.locator('html').evaluate(el => getComputedStyle(el).getPropertyValue('--accent'))
+  const original = await accent()
+  await button('紫罗兰').click()
+  await button('深色预览').click()
+  assert.equal(await canvas.getAttribute('data-theme'), 'dark')
+  assert.equal(await accent(), original)
+  await page.getByRole('button', { name: /基础色调/ }).click()
+  await page.getByRole('option', { name: '暖灰' }).click()
+  await page.getByRole('slider').first().press('ArrowLeft')
+  await canvas.getByRole('tab', { name: '数据列表' }).click()
+  await canvas.getByRole('textbox').fill('草稿')
+  await canvas.getByText('设计草稿').waitFor()
+  await button('导出 CSS').click()
+  const exported = page.getByRole('dialog').locator('pre')
+  assert.match(await exported.innerText(), /--accent: #7c3aed/)
+  assert.match(await exported.innerText(), /--radius: 0.4375rem/)
+  assert.match(await exported.innerText(), /data-theme="dark"/)
+  const download = page.waitForEvent('download')
+  await page.getByRole('link', { name: '下载 theme.css' }).click()
+  assert.equal((await download).suggestedFilename(), 'theme.css')
+  await button('复制 CSS').click()
+  await page.getByText('已复制', { exact: true }).waitFor()
+  await page.keyboard.press('Escape')
+  await button('恢复默认').click()
+  assert.equal(await canvas.evaluate(el => el.style.getPropertyValue('--accent')), '')
+  for (const width of [390, 1366]) {
+    await page.setViewportSize({ width, height: 900 })
+    assert.ok(
+      await canvas.evaluate(
+        el => el.scrollWidth <= el.clientWidth && document.documentElement.scrollWidth <= innerWidth
+      )
+    )
+  }
+  await page.goto(origin)
+  const nav = page.locator('.VPNavBarMenu')
+  assert.equal(await nav.evaluate(el => getComputedStyle(el).flexDirection), 'row')
+  const light = await background('body', '--background')
+  await background('.VPFeature', '--surface')
+  await background('.VPButton.brand', '--accent')
+  await page.locator('.DocSearch-Button').click()
+  await page.locator('.VPLocalSearchBox input').fill('Switch')
+  await page.locator('.VPLocalSearchBox .result').first().waitFor()
+  await background('.VPLocalSearchBox .shell', '--overlay')
+  await page.keyboard.press('Escape')
+  await page.goto(new URL('guide.html', origin).href)
+  await background('.VPSidebar', '--surface')
+  await background('.vp-doc div[class*="language-"]', '--surface')
+  await page.locator('.VPSwitchAppearance:visible').first().click()
+  await page.locator('html.dark').waitFor()
+  await page.reload()
+  assert.notEqual(await background('body', '--background'), light)
+  await background('.vp-doc div[class*="language-"]', '--surface')
+  await page.locator('.VPSwitchAppearance:visible').first().click()
+  await page.locator('html:not(.dark)').waitFor()
   await page.goto(new URL('web/button/', origin).href)
   const count = button('点击次数 0')
   await count.waitFor()
-  const menu = page.locator('.lego-demo-toolbar select')
-  assert.equal(await menu.locator('option').count(), 16)
-  await menu.selectOption('violet')
-  await page.locator('html.lego-violet').waitFor()
   assert.notEqual(await count.evaluate(e => getComputedStyle(e).backgroundColor), 'rgba(0, 0, 0, 0)')
   await count.click()
-  await button('点击次数 1').waitFor()
-  for (const slug of ['checkbox', 'switch']) {
-    await go(slug)
-    await stage.getByText('显示说明').click()
-    await stage.getByText('说明已显示').waitFor()
+  const clicked = button('点击次数 1')
+  await clicked.waitFor()
+  const controls = example().locator('.demo-controls')
+  await controls.getByText('loading', { exact: true }).click()
+  assert.ok(await clicked.isDisabled())
+  await example().getByRole('button', { name: '查看代码' }).click()
+  await example().locator('pre').filter({ hasText: 'loading={true}' }).waitFor()
+  await example().locator('pre.shiki').filter({ hasText: 'loading={true}' }).waitFor()
+  await example().locator('button.copy').click()
+  await example().locator('button.copy.copied').waitFor()
+  await controls.getByRole('button', { name: '重置' }).click()
+  assert.ok(await clicked.isEnabled())
+  await example().getByRole('button', { name: '收起参数' }).click()
+  await controls.waitFor({ state: 'hidden' })
+  await example().getByRole('button', { name: '展开参数' }).click()
+  await go('switch')
+  const appearance = page.locator('.VPSwitchAppearance:visible').first()
+  for (const dark of [false, true]) {
+    if (dark) await appearance.click()
+    await page.locator(dark ? 'html.dark' : 'html:not(.dark)').waitFor()
+    for (const selected of [false, true]) {
+      await page.mouse.move(0, 0)
+      await page.waitForFunction(selected => {
+        const track = document.querySelector('.lego-demo-stage .switch__control')
+        if (!track) return false
+        const probe = document.createElement('span')
+        probe.style.backgroundColor = selected ? 'var(--accent)' : 'var(--default)'
+        track.append(probe)
+        const expected = getComputedStyle(probe).backgroundColor
+        probe.remove()
+        return (
+          expected !== 'rgba(0, 0, 0, 0)' &&
+          getComputedStyle(track).backgroundColor === expected &&
+          expected !== getComputedStyle(track.closest('.lego-demo-stage')).backgroundColor
+        )
+      }, selected)
+      await stage.getByText('显示说明').click()
+      await stage.getByText('说明已显示').waitFor({ state: selected ? 'hidden' : 'visible' })
+    }
+  }
+  await appearance.click()
+  await page.locator('html:not(.dark)').waitFor()
+  for (const dark of [true, false]) {
+    await appearance.click()
+    await page.locator(dark ? 'html.dark' : 'html:not(.dark)').waitFor()
+    for (const [slug, selector] of [
+      ['checkbox', '.checkbox__control'],
+      ['radio-group', '.radio:not([data-selected]) .radio__control']
+    ]) {
+      await go(slug)
+      await page.mouse.move(0, 0)
+      await background('.lego-demo-stage', '--background')
+      const control = stage.locator(selector).first()
+      const [fill, canvas] = await control.evaluate(el => [
+        getComputedStyle(el).backgroundColor,
+        getComputedStyle(el.closest('.lego-demo-stage')).backgroundColor
+      ])
+      assert.notEqual(fill, 'rgba(0, 0, 0, 0)')
+      assert.notEqual(fill, canvas, slug + ' 未选中时应与预览背景区分')
+      if (slug === 'checkbox') {
+        await stage.getByText('显示说明').click()
+        await stage.getByText('说明已显示').waitFor()
+      }
+    }
   }
   for (const slug of ['radio-group', 'select']) {
     await go(slug)
     if (slug === 'select') {
+      assert.equal(await stage.locator('.select--secondary').count(), 0)
       await stage.getByRole('button').click()
       await page.getByRole('option', { name: '卡片' }).click()
     } else await stage.getByText('卡片').click()
@@ -54,7 +196,7 @@ try {
   }
   await go('dialog')
   await page.locator('.VPSwitchAppearance:visible').first().click()
-  await page.locator('html.lego-dark.lego-violet').waitFor()
+  await page.locator('html.dark').waitFor()
   await button('打开预览').click()
   await page.getByRole('dialog').waitFor()
   // 背景可能被设为 inert，仅检查鼠标命中无法发现仍绘制在遮罩上方的导航。
@@ -83,6 +225,120 @@ try {
   assert.ok(await button('继承配置').isEnabled())
   await go('button')
   await count.waitFor()
+  // 从分类目录遍历全部示例，直接打开以验证每个独立页面的源码和运行结果。
+  const slugs = Object.values(catalog).flatMap(group => Object.keys(group))
+  await page.goto(new URL('web/', origin).href)
+  for (const slug of slugs) {
+    assert.equal(await page.locator('.vp-doc li a[href$="/' + slug + '/"]').count(), 1, slug)
+  }
+  for (const slug of slugs) {
+    await page.goto(new URL('web/' + slug + '/', origin).href)
+    await stage.locator(':scope > *:visible').first().waitFor()
+    await page.locator('.vp-doc pre').filter({ hasText: '@lego/ui-web' }).nth(1).waitFor({ state: 'attached' })
+    const name = Object.assign({}, ...Object.values(catalog))[slug].split(' ')[0]
+    assert.equal(await example().locator('.demo-controls').count(), playgrounds[name] ? 1 : 0, slug)
+    const examples = readdirSync(new URL('../apps/docs/web/' + slug + '/', import.meta.url)).filter(file =>
+      file.endsWith('.tsx')
+    )
+    assert.ok(examples.length >= 2, slug)
+    for (const file of examples) {
+      await example(file.slice(0, -4)).locator('.lego-demo-stage > :visible').first().waitFor()
+    }
+    assert.equal(
+      await page.locator('.vp-doc pre').filter({ hasText: 'export default function' }).count(),
+      examples.length,
+      slug
+    )
+    const api = page.locator('#api ~ table').first()
+    await api.waitFor()
+    assert.ok(await api.evaluate(el => el.scrollWidth <= el.clientWidth + 1), slug + ' 参数表溢出')
+    if (slug === 'button') {
+      await button('提交表单').click()
+      assert.ok(await button('提交表单').isDisabled())
+      await example('submit').getByText('已提交 1 次', { exact: true }).waitFor()
+    }
+    if (slug === 'table') {
+      await button('查看').click()
+      await example('advanced').locator('.lego-demo-stage output').filter({ hasText: '草稿' }).waitFor()
+      const empty = example('empty').locator('.lego-demo-stage')
+      await empty.getByText('没有匹配记录').waitFor()
+      await empty.getByText('正在请求').click()
+      await empty.getByText('加载中…').waitFor()
+      const paged = example('paged').locator('.lego-demo-stage')
+      await paged.getByRole('button', { name: '下一页' }).click()
+      await paged.getByText('文档 4', { exact: true }).waitFor()
+      await paged.locator('input').fill('12')
+      await paged.getByText('第 1 页').waitFor()
+      await paged.getByText('文档 12', { exact: true }).waitFor()
+    }
+    if (slug === 'text-field') {
+      await background('.lego-demo-stage .input', '--field-background')
+      await stage.getByRole('textbox').fill('示例')
+      await stage.getByText('已输入 2 个字符').waitFor()
+    }
+    if (slug === 'number-field') {
+      const input = stage.locator('input')
+      await input.press('ArrowUp')
+      assert.equal(await input.inputValue(), '3')
+    }
+    if (slug === 'search-field') {
+      const input = stage.locator('input')
+      await input.fill('文档')
+      await input.press('Enter')
+      await stage.getByText('文档', { exact: true }).waitFor()
+    }
+    if (slug === 'field-error') {
+      const error = stage.getByText('请输入至少两个字符')
+      await error.waitFor({ state: 'hidden' })
+      const input = stage.getByRole('textbox', { name: '用户名' })
+      await input.fill('林')
+      await input.press('Tab')
+      await error.waitFor()
+      const panel = page.locator('[data-example=demo]')
+      await panel.getByRole('button', { name: '查看代码' }).press('Enter')
+      await panel.locator('button.copy').click()
+      await panel.locator('button.copy.copied').waitFor()
+      await panel.getByRole('button', { name: '收起代码' }).click()
+      assert.equal(await input.inputValue(), '林')
+      await stage.getByRole('textbox').fill('标题')
+      await error.waitFor({ state: 'hidden' })
+    }
+    if (slug === 'tabs') {
+      await stage.getByRole('tab', { name: '详情' }).click()
+      await stage.getByText('详细内容').waitFor()
+      const controlled = example('advanced').locator('.lego-demo-stage')
+      await controlled.getByText('已收藏记录').waitFor()
+      await controlled.getByRole('tab', { name: '全部' }).click()
+      await controlled.getByText('全部记录').waitFor()
+      assert.ok(await controlled.getByRole('tab', { name: '归档' }).isDisabled())
+    }
+    if (slug === 'accordion') {
+      await stage.getByText('格式').click()
+      await stage.getByText('支持 PDF').waitFor()
+    }
+    if (slug === 'pagination') {
+      await stage.getByText('2', { exact: true }).click()
+      await stage.getByText('第 2 页').waitFor()
+    }
+    if (slug === 'popover') {
+      await button('查看详情').click()
+      await page.getByRole('dialog').getByText('文件详情').waitFor()
+      await page.keyboard.press('Escape')
+    }
+    if (slug === 'tooltip') {
+      await page.mouse.move(0, 0)
+      await button('查看提示').hover()
+      await page.getByRole('tooltip').waitFor()
+    }
+  }
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(new URL('guide.html', origin).href)
+  const mobileMenu = page.locator('.VPLocalNav .menu')
+  assert.equal(await mobileMenu.evaluate(el => getComputedStyle(el).flexDirection), 'row')
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await mobileMenu.click()
+  await go('switch')
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   assert.deepEqual(errors, [])
   console.log('文档示例、主题与切页检查通过')
 } finally {

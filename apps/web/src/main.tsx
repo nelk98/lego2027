@@ -1,6 +1,6 @@
 import { useLayoutEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { accents, accentLabels, defaultTheme, modes, createThemePreferences, type Theme } from '@lego/core/theme'
+import { defaultTheme, modes, createThemePreferences, type Theme } from '@lego/core/theme'
 import { createWebStorage } from '@lego/platform/web'
 import { Button, ConfirmDialog, Dialog } from '@lego/ui-web'
 import '@lego/styles/web.css'
@@ -10,7 +10,7 @@ import { ControlLab } from './control-lab.tsx'
 
 const modeLabels = { light: '浅色', dark: '深色' }
 const key = 'lego.theme'
-const tokens = ['bg', 'surface', 'text', 'muted', 'accent', 'border'] as const
+const tokens = ['background', 'surface', 'foreground', 'muted', 'accent', 'border'] as const
 
 function StackDrawing() {
   return (
@@ -23,9 +23,9 @@ function StackDrawing() {
       <rect width="270" height="180" fill="url(#dots)" />
       {[95, 68, 41].map((y, i) => (
         <g key={y} transform={`translate(59 ${y})`} stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round">
-          <path d="M0 28 72 -7 146 28 74 64Z" fill={i === 2 ? 'var(--lego-accent)' : 'var(--lego-surface)'} />
-          <path d="M0 28 74 64 74 72 0 36Z M74 64 146 28 146 36 74 72Z" fill="var(--lego-surface)" />
-          {i === 2 && <path d="m48 27 16 8 31 -15" fill="none" stroke="var(--lego-on-accent)" strokeWidth="3" />}
+          <path d="M0 28 72 -7 146 28 74 64Z" fill={i === 2 ? 'var(--accent)' : 'var(--surface)'} />
+          <path d="M0 28 74 64 74 72 0 36Z M74 64 146 28 146 36 74 72Z" fill="var(--surface)" />
+          {i === 2 && <path d="m48 27 16 8 31 -15" fill="none" stroke="var(--accent-foreground)" strokeWidth="3" />}
         </g>
       ))}
     </svg>
@@ -42,10 +42,7 @@ function App() {
   // 弹层由 HeroUI 挂到 body，主题挂在文档根元素才能同时覆盖弹层与页面。
   useLayoutEffect(() => {
     const root = document.documentElement
-    root.classList.remove(...modes.map(m => 'lego-' + m), ...accents.map(a => 'lego-' + a))
-    root.classList.add('lego-theme', 'lego-' + theme.mode, 'lego-' + theme.accent)
     root.dataset.theme = theme.mode
-    root.style.colorScheme = theme.mode
   }, [theme])
 
   function updateTheme(next: Theme) {
@@ -77,7 +74,7 @@ function App() {
             <h1>
               主题调试台<span>.</span>
             </h1>
-            <p className="intro text-lego-muted">在同一处调整配色、切换模式，检查组件的实际表现。</p>
+            <p className="intro">在同一处切换模式，检查组件的实际表现。</p>
           </div>
           <StackDrawing />
         </section>
@@ -100,28 +97,12 @@ function App() {
                 ))}
               </div>
             </fieldset>
-            <fieldset>
-              <legend>强调色</legend>
-              <div className="swatches">
-                {accents.map(a => (
-                  <button
-                    key={a}
-                    type="button"
-                    aria-pressed={theme.accent === a}
-                    onClick={() => updateTheme({ ...theme, accent: a })}
-                  >
-                    <i aria-hidden="true" className={`lego-theme lego-${theme.mode} lego-${a}`} />
-                    {accentLabels[a]}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
             <div className="save-line">
               <span role="status">{saveStatus}</span>
               <ConfirmDialog
                 triggerLabel="恢复默认"
                 title="恢复默认主题？"
-                description="将恢复为浅色模式和蓝色主题。"
+                description="将恢复为浅色模式。"
                 onConfirm={() => updateTheme(defaultTheme)}
               />
             </div>
@@ -142,13 +123,7 @@ function App() {
                   open={previewOpen}
                   onOpenChange={setPreviewOpen}
                   title="主题预览"
-                  description={
-                    '当前使用' +
-                    modeLabels[theme.mode] +
-                    '模式，强调色为' +
-                    accentLabels[theme.accent] +
-                    '。可按 Esc 关闭。'
-                  }
+                  description={'当前使用' + modeLabels[theme.mode] + '模式' + '。可按 Esc 关闭。'}
                   closeLabel="关闭预览"
                 />
               </div>
@@ -174,7 +149,7 @@ function App() {
           <div className="token-grid">
             {tokens.map(token => (
               <div key={token} className="token">
-                <i style={{ backgroundColor: 'var(--lego-' + token + ')' }} />
+                <i style={{ backgroundColor: 'var(--' + token + ')' }} />
                 <code>{token}</code>
               </div>
             ))}

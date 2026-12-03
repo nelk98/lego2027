@@ -82,3 +82,9 @@ test('missing accent uses blue in either mode', () => {
     assert.deepEqual(variables(['lego-theme', 'lego-' + mode]), variables(['lego-theme', 'lego-' + mode, 'lego-blue']))
   }
 })
+
+test('Web 使用 HeroUI 完整入口，不覆盖主题变量', () => {
+  const web = readFileSync(new URL('../src/web.css', import.meta.url), 'utf8')
+  assert.match(web, /@import ['"]@heroui\/styles['"]/)
+  assert.doesNotMatch(web, /mobile\.css|--[\w-]+\s*:/)
+})
