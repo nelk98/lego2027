@@ -18,9 +18,10 @@ jobs:
       - run: pnpm test
       - run: pnpm build:web && pnpm -C apps/mobile typecheck && pnpm build:h5 && pnpm build:weapp && pnpm -C apps/mobile test:outputs
       - run: pnpm -C apps/native typecheck && pnpm build:native
+      - run: pnpm build:docs
       - run: pnpm check:source
       - run: pnpm exec playwright-core install --with-deps chromium
-      - run: pnpm test:browser
+      - run: pnpm test:browser && pnpm test:docs
       - run: pnpm build && pnpm check:pack
       - run: pnpm test:consumers
         env:

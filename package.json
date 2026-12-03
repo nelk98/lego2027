@@ -24,7 +24,11 @@
     "dev:desktop": "pnpm -C apps/web electron",
     "dev:native": "pnpm -C apps/native dev",
     "build:native": "pnpm -C apps/native bundle",
-    "check:source": "node scripts/check-source-workspace.mjs"
+    "check:source": "node scripts/check-source-workspace.mjs",
+    "dev:docs": "pnpm -C apps/docs dev",
+    "build:docs": "pnpm -C apps/docs build",
+    "preview:docs": "pnpm -C apps/docs preview",
+    "test:docs": "node scripts/check-docs.mjs"
   },
   "devDependencies": {
     "@lego/core": "workspace:*",

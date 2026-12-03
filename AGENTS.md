@@ -10,3 +10,4 @@
 - Web / 小程序自有样式优先用 SCSS，Web 使用 Tailwind v4 与 HeroUI 原生 CSS 入口。Taro 使用 UnoCSS。React Native 不导入 DOM 工具类和 SCSS。
 - UI 源码按组件归档到各包的 `src/components/<kebab-case>/`，专属 TSX 和样式放在一起。包根只暴露稳定 API。源码逻辑和组件契约用 Vitest 测试，平台编译结果和交互分别验收。
 - 组件的 props、选项类型与实现就近定义。另一组件复用相同契约时使用 `import type`，从包入口统一导出公开类型。仓内相对导入 TypeScript 源文件时写实际的 `.ts` / `.tsx` 后缀，包名、公开子路径和真实 JS 文件保留原写法。
+- 文档站位于 apps/docs，VitePress 的 Vue 代码仅限站点适配。Web 示例使用 React TSX，通过包名消费源码。每个组件的 Markdown 与可运行示例放在同一目录，展示代码直接引用示例文件。

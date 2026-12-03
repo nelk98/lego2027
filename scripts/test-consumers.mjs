@@ -28,7 +28,9 @@ try {
   }
   cpSync(join(root, 'apps'), join(dir, 'apps'), {
     recursive: true,
-    filter: path => !/(?:^|\/)(?:node_modules|dist(?:[-/].*)?|\.swc|\.temp|\.cache|\.expo)$/.test(path)
+    filter: path =>
+      path !== join(root, 'apps', 'docs') &&
+      !/(?:^|\/)(?:node_modules|dist(?:[-/].*)?|\.swc|\.temp|\.cache|\.expo)$/.test(path)
   })
   cpSync(join(root, 'tsconfig.base.json'), join(dir, 'tsconfig.base.json'))
   for (const app of ['web', 'mobile', 'native']) {

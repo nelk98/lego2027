@@ -1,0 +1,49 @@
+// 将导航、侧栏和代码块的 z-index 限定在文档内。
+// HeroUI 的弹层追加到 body，作为 #app 的后续兄弟节点覆盖整个文档。
+#app {
+  isolation: isolate;
+}
+
+.lego-demo {
+  margin: 24px 0;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 16px;
+  background: var(--lego-surface);
+  color: var(--lego-text);
+}
+.lego-demo-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--vp-c-divider);
+  padding: 10px 20px;
+  font-size: 14px;
+  color: var(--lego-muted);
+  select {
+    appearance: auto;
+    color: var(--lego-text);
+  }
+}
+.lego-demo-stage {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  min-height: 140px;
+  padding: 24px;
+}
+// VitePress 的表单重置没有 CSS 层。只对示例控件及传送到 body 的弹层恢复 HeroUI 层。
+.lego-demo-stage button,
+.lego-theme .modal__dialog button {
+  all: revert-layer;
+}
+.lego-phone {
+  width: min(100%, 390px);
+  height: 844px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 20px;
+}
+.lego-h5-launch {
+  color: var(--vp-c-brand-1);
+  text-decoration: underline;
+}
