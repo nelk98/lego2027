@@ -1,0 +1,24 @@
+.lego-choice {
+  display: block;
+  box-sizing: border-box;
+  padding: 0 12px;
+  flex: 1;
+  margin: 0;
+  font-family: inherit;
+  font-size: 27px;
+  line-height: 72px;
+  color: var(--lego-text);
+  background: var(--lego-bg);
+  border: 1px solid var(--lego-border);
+  border-radius: 16px;
+  // 微信原生 button 的伪元素自带边框，保留组件本身的主题边框。
+  &::after {
+    border: 0;
+  }
+  &-selected {
+    color: var(--lego-on-accent);
+    background: var(--lego-accent);
+    border-color: var(--lego-accent);
+    font-weight: 700;
+  }
+}

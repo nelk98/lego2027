@@ -1,0 +1,41 @@
+{
+  "name": "lego-workspace",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.15.0",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "dev:web": "pnpm -C apps/web dev",
+    "build:web": "pnpm -C apps/web build",
+    "build:h5": "pnpm -C apps/mobile build:h5",
+    "build:weapp": "pnpm -C apps/mobile build:weapp",
+    "check:pack": "node scripts/check-pack.mjs",
+    "test:consumers": "node scripts/test-consumers.mjs",
+    "dev:h5": "pnpm -C apps/mobile dev:h5",
+    "dev:weapp": "pnpm -C apps/mobile dev:weapp",
+    "test:browser": "node scripts/check-browser.mjs",
+    "build": "node scripts/build-release.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test:watch": "vitest --watch",
+    "dev:desktop": "pnpm -C apps/web electron",
+    "dev:native": "pnpm -C apps/native dev",
+    "build:native": "pnpm -C apps/native bundle",
+    "check:source": "node scripts/check-source-workspace.mjs"
+  },
+  "devDependencies": {
+    "@lego/core": "workspace:*",
+    "@lego/platform": "workspace:*",
+    "@lego/schema-form": "workspace:*",
+    "@lego/shared": "workspace:*",
+    "jsdom": "24.1.3",
+    "playwright-core": "1.58.2",
+    "prettier": "3.6.2",
+    "typescript": "5.8.3",
+    "vite": "6.4.1",
+    "vitest": "4.1.12"
+  }
+}

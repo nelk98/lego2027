@@ -1,0 +1,7 @@
+---
+description: Web 与 Electron 使用 HeroUI React 的组件约定
+globs: "packages/{ui-web,styles}/src/**/*"
+alwaysApply: false
+---
+
+遵循根目录 AGENTS.md。先检查当前安装的 @heroui/react 是否提供相应组件，优先复用其键盘交互与无障碍语义。需要简化交互时将部件组合封装在 Lego 的 props、回调及上下文中。HeroUI 样式从 Web 专用入口引入。

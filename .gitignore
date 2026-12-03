@@ -1,0 +1,16 @@
+node_modules/
+dist/
+dist-*/
+.temp/
+.cache/
+.swc/
+*.tgz
+.DS_Store
+.env
+.env.*
+!.env.example
+*.log
+coverage/
+project.private.config.json
+
+.expo/

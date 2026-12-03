@@ -1,0 +1,568 @@
+/* Shared by the browser and WXSS entries. No imports or browser-only selectors. */
+.lego-theme,
+.lego-theme.lego-light {
+  --lego-bg: #f9fafb;
+  --lego-surface: #ffffff;
+  --lego-text: #161823;
+  --lego-muted: #475569;
+  --lego-border: #87909e;
+}
+.lego-theme.lego-dark {
+  --lego-bg: #161823;
+  --lego-surface: #252632;
+  --lego-text: #fafafa;
+  --lego-muted: #b7c1d0;
+  --lego-border: #778495;
+}
+.lego-theme {
+  --lego-accent: var(--lego-accent-500);
+  background-color: var(--lego-bg);
+  color: var(--lego-text);
+}
+
+/* Original lego-1 scales. Each palette supplies local aliases for text and button hover. */
+.lego-theme,
+.lego-theme.lego-blue {
+  --lego-accent-50: #eaf5ff;
+  --lego-accent-100: #cbe7fe;
+  --lego-accent-200: #98cdfd;
+  --lego-accent-300: #65b2fc;
+  --lego-accent-400: #3295fb;
+  --lego-accent-500: #0064fa;
+  --lego-accent-600: #0062d6;
+  --lego-accent-700: #004fb3;
+  --lego-accent-800: #003d8f;
+  --lego-accent-900: #002c6b;
+  --lego-accent-950: #002c6b;
+  --lego-accent-ink: var(--lego-accent-500);
+  --lego-accent-hover: var(--lego-accent-600);
+  --lego-on-accent: #ffffff;
+}
+
+.lego-theme.lego-amber {
+  --lego-accent-50: #fefbeb;
+  --lego-accent-100: #fcf5ce;
+  --lego-accent-200: #f9e89e;
+  --lego-accent-300: #f6d86f;
+  --lego-accent-400: #f3c641;
+  --lego-accent-500: #f0b114;
+  --lego-accent-600: #c88a0f;
+  --lego-accent-700: #a0660a;
+  --lego-accent-800: #784606;
+  --lego-accent-900: #502b03;
+  --lego-accent-950: #502b03;
+  --lego-accent-ink: var(--lego-accent-700);
+  --lego-accent-hover: var(--lego-accent-600);
+  --lego-on-accent: #161823;
+}
+
+.lego-theme.lego-cyan {
+  --lego-accent-50: #e5f7f8;
+  --lego-accent-100: #c2eff0;
+  --lego-accent-200: #8adde2;
+  --lego-accent-300: #58cbd3;
+  --lego-accent-400: #2cb8c5;
+  --lego-accent-500: #05a4b6;
+  --lego-accent-600: #038698;
+  --lego-accent-700: #016979;
+  --lego-accent-800: #004d5b;
+  --lego-accent-900: #00323d;
+  --lego-accent-950: #00323d;
+  --lego-accent-ink: var(--lego-accent-700);
+  --lego-accent-hover: var(--lego-accent-400);
+  --lego-on-accent: #161823;
+}
+
+.lego-theme.lego-green {
+  --lego-accent-50: #ecf7ec;
+  --lego-accent-100: #d0f0d1;
+  --lego-accent-200: #a4e0a7;
+  --lego-accent-300: #7dd182;
+  --lego-accent-400: #5ac262;
+  --lego-accent-500: #3bb346;
+  --lego-accent-600: #30953b;
+  --lego-accent-700: #25772f;
+  --lego-accent-800: #1b5924;
+  --lego-accent-900: #113c18;
+  --lego-accent-950: #113c18;
+  --lego-accent-ink: var(--lego-accent-700);
+  --lego-accent-hover: var(--lego-accent-600);
+  --lego-on-accent: #161823;
+}
+
+.lego-theme.lego-grey {
+  --lego-accent-50: #f9f9f9;
+  --lego-accent-100: #e6e8ea;
+  --lego-accent-200: #c6cacd;
+  --lego-accent-300: #a7abb0;
+  --lego-accent-400: #888d92;
+  --lego-accent-500: #6b7075;
+  --lego-accent-600: #555b61;
+  --lego-accent-700: #41464c;
+  --lego-accent-800: #2e3238;
+  --lego-accent-900: #1c1f23;
+  --lego-accent-950: #1c1f23;
+  --lego-accent-ink: var(--lego-accent-500);
+  --lego-accent-hover: var(--lego-accent-600);
+  --lego-on-accent: #ffffff;
+}
+
+.lego-theme.lego-indigo {
+  --lego-accent-50: #eceff8;
+  --lego-accent-100: #d1d8f0;
+  --lego-accent-200: #a7b3e1;
+  --lego-accent-300: #8090d3;
+  --lego-accent-400: #5e6fc4;
+  --lego-accent-500: #3f51b5;
+  --lego-accent-600: #3342a1;
+  --lego-accent-700: #28348c;
+  --lego-accent-800: #1f2878;
+  --lego-accent-900: #171d63;
+  --lego-accent-950: #171d63;
+  --lego-accent-ink: var(--lego-accent-500);
+  --lego-accent-hover: var(--lego-accent-600);
+  --lego-on-accent: #ffffff;
+}
+
+.lego-theme.lego-light-blue {
+  --lego-accent-50: #e9f7fd;
+  --lego-accent-100: #c9ecfc;
+  --lego-accent-200: #95d8f8;
+  --lego-accent-300: #62c3f5;
+  --lego-accent-400: #30acf1;
+  --lego-accent-500: #0095ee;
+  --lego-accent-600: #007bca;
+  --lego-accent-700: #0063a7;
+  --lego-accent-800: #004b83;
+  --lego-accent-900: #00355f;
+  --lego-accent-950: #00355f;
+  --lego-accent-ink: var(--lego-accent-700);
+  --lego-accent-hover: var(--lego-accent-400);
+  --lego-on-accent: #161823;
+}
+
+.lego-theme.lego-light-green {
+  --lego-accent-50: #f3f8ec;
+  --lego-accent-100: #e3f0d0;
+  --lego-accent-200: #c8e2a5;
+  --lego-accent-300: #add37e;
+  --lego-accent-400: #93c55b;
+  --lego-accent-500: #7bb63c;
+  --lego-accent-600: #649830;
+  --lego-accent-700: #4e7926;
+  --lego-accent-800: #395b1b;
+  --lego-accent-900: #253d12;
+  --lego-accent-950: #253d12;
+  --lego-accent-ink: var(--lego-accent-700);
+  --lego-accent-hover: var(--lego-accent-600);
+  --lego-on-accent: #161823;
+}
+
+.lego-theme.lego-lime {
+  --lego-accent-50: #f2fae6;
+  --lego-accent-100: #e3f6c5;
+  --lego-accent-200: #cbed8e;
+  --lego-accent-300: #b7e35b;
+  --lego-accent-400: #a7da2c;
+  --lego-accent-500: #9bd100;
+  --lego-accent-600: #7eae00;
+  --lego-accent-700: #638b00;
+  --lego-accent-800: #486800;
+  --lego-accent-900: #2f4600;
+  --lego-accent-950: #2f4600;
+  --lego-accent-ink: var(--lego-accent-800);
+  --lego-accent-hover: var(--lego-accent-600);
+  --lego-on-accent: #161823;
+}
+
+.lego-theme.lego-orange {
+  --lego-accent-50: #fff8ea;
+  --lego-accent-100: #feeecc;
+  --lego-accent-200: #fed998;
+  --lego-accent-300: #fdc165;
+  --lego-accent-400: #fda633;
+  --lego-accent-500: #fc8800;
+  --lego-accent-600: #d26700;
+  --lego-accent-700: #a84a00;
+  --lego-accent-800: #7e3100;
+  --lego-accent-900: #541d00;
+  --lego-accent-950: #541d00;
+  --lego-accent-ink: var(--lego-accent-700);
+  --lego-accent-hover: var(--lego-accent-600);
+  --lego-on-accent: #161823;
+}
+
+.lego-theme.lego-pink {
+  --lego-accent-50: #fdecef;
+  --lego-accent-100: #fbcfd8;
+  --lego-accent-200: #f6a0b5;
+  --lego-accent-300: #f27396;
+  --lego-accent-400: #ed487b;
+  --lego-accent-500: #e91e63;
+  --lego-accent-600: #c51356;
+  --lego-accent-700: #a20b48;
+  --lego-accent-800: #7e053a;
+  --lego-accent-900: #5a012b;
+  --lego-accent-950: #5a012b;
+  --lego-accent-ink: var(--lego-accent-600);
+  --lego-accent-hover: var(--lego-accent-400);
+  --lego-on-accent: #000000;
+}
+
+.lego-theme.lego-red {
+  --lego-accent-50: #fef2ed;
+  --lego-accent-100: #feddd2;
+  --lego-accent-200: #fdb7a5;
+  --lego-accent-300: #fb9078;
+  --lego-accent-400: #fa664c;
+  --lego-accent-500: #f93920;
+  --lego-accent-600: #d52515;
+  --lego-accent-700: #b2140c;
+  --lego-accent-800: #8e0805;
+  --lego-accent-900: #6a0103;
+  --lego-accent-950: #6a0103;
+  --lego-accent-ink: var(--lego-accent-600);
+  --lego-accent-hover: var(--lego-accent-400);
+  --lego-on-accent: #161823;
+}
+
+.lego-theme.lego-teal {
+  --lego-accent-50: #e4f7f4;
+  --lego-accent-100: #c0f0e8;
+  --lego-accent-200: #87e0d3;
+  --lego-accent-300: #54d1c1;
+  --lego-accent-400: #27c2b0;
+  --lego-accent-500: #00b3a1;
+  --lego-accent-600: #009589;
+  --lego-accent-700: #00776f;
+  --lego-accent-800: #005955;
+  --lego-accent-900: #003c3a;
+  --lego-accent-950: #003c3a;
+  --lego-accent-ink: var(--lego-accent-700);
+  --lego-accent-hover: var(--lego-accent-600);
+  --lego-on-accent: #161823;
+}
+
+.lego-theme.lego-violet {
+  --lego-accent-50: #f3edf9;
+  --lego-accent-100: #e2d1f4;
+  --lego-accent-200: #c4a7e9;
+  --lego-accent-300: #a67fdd;
+  --lego-accent-400: #885bd2;
+  --lego-accent-500: #6a3ac7;
+  --lego-accent-600: #572fb3;
+  --lego-accent-700: #46259e;
+  --lego-accent-800: #361c8a;
+  --lego-accent-900: #281475;
+  --lego-accent-950: #281475;
+  --lego-accent-ink: var(--lego-accent-500);
+  --lego-accent-hover: var(--lego-accent-600);
+  --lego-on-accent: #ffffff;
+}
+
+.lego-theme.lego-purple {
+  --lego-accent-50: #f8edff;
+  --lego-accent-100: #f2daff;
+  --lego-accent-200: #e3b5ff;
+  --lego-accent-300: #d191ff;
+  --lego-accent-400: #bd6cff;
+  --lego-accent-500: #a647ff;
+  --lego-accent-600: #8636db;
+  --lego-accent-700: #6928b8;
+  --lego-accent-800: #4e1c94;
+  --lego-accent-900: #361270;
+  --lego-accent-950: #361270;
+  --lego-accent-ink: var(--lego-accent-600);
+  --lego-accent-hover: var(--lego-accent-400);
+  --lego-on-accent: #000000;
+}
+
+.lego-theme.lego-yellow {
+  --lego-accent-50: #fffdea;
+  --lego-accent-100: #fefbcb;
+  --lego-accent-200: #fdf398;
+  --lego-accent-300: #fce865;
+  --lego-accent-400: #fbda32;
+  --lego-accent-500: #fac800;
+  --lego-accent-600: #d0aa00;
+  --lego-accent-700: #a78b00;
+  --lego-accent-800: #7d6a00;
+  --lego-accent-900: #534800;
+  --lego-accent-950: #534800;
+  --lego-accent-ink: var(--lego-accent-800);
+  --lego-accent-hover: var(--lego-accent-600);
+  --lego-on-accent: #161823;
+}
+
+.lego-theme.lego-dark,
+.lego-theme.lego-dark.lego-blue {
+  --lego-accent-50: #002c6b;
+  --lego-accent-100: #003d8f;
+  --lego-accent-200: #004fb3;
+  --lego-accent-300: #0062d6;
+  --lego-accent-400: #0064fa;
+  --lego-accent-500: #3295fb;
+  --lego-accent-600: #65b2fc;
+  --lego-accent-700: #98cdfd;
+  --lego-accent-800: #cbe7fe;
+  --lego-accent-900: #eaf5ff;
+  --lego-accent-950: #eaf5ff;
+  --lego-accent-ink: var(--lego-accent-500);
+  --lego-accent-hover: var(--lego-accent-600);
+  --lego-on-accent: #161823;
+}
+
+.lego-theme.lego-dark.lego-amber {
+  --lego-accent-50: #502b03;
+  --lego-accent-100: #784606;
+  --lego-accent-200: #a0660a;
+  --lego-accent-300: #c88a0f;
+  --lego-accent-400: #f0b114;
+  --lego-accent-500: #f3c641;
+  --lego-accent-600: #f6d86f;
+  --lego-accent-700: #f9e89e;
+  --lego-accent-800: #fcf5ce;
+  --lego-accent-900: #fefbeb;
+  --lego-accent-950: #fefbeb;
+  --lego-accent-ink: var(--lego-accent-500);
+  --lego-accent-hover: var(--lego-accent-600);
+  --lego-on-accent: #161823;
+}
+
+.lego-theme.lego-dark.lego-cyan {
+  --lego-accent-50: #00323d;
+  --lego-accent-100: #004d5b;
+  --lego-accent-200: #016979;
+  --lego-accent-300: #038698;
+  --lego-accent-400: #05a4b6;
+  --lego-accent-500: #2cb8c5;
+  --lego-accent-600: #58cbd3;
+  --lego-accent-700: #8adde2;
+  --lego-accent-800: #c2eff0;
+  --lego-accent-900: #e5f7f8;
+  --lego-accent-950: #e5f7f8;
+  --lego-accent-ink: var(--lego-accent-500);
+  --lego-accent-hover: var(--lego-accent-600);
+  --lego-on-accent: #161823;
+}
+
+.lego-theme.lego-dark.lego-green {
+  --lego-accent-50: #113c18;
+  --lego-accent-100: #1b5924;
+  --lego-accent-200: #25772f;
+  --lego-accent-300: #30953b;
+  --lego-accent-400: #3bb346;
+  --lego-accent-500: #5ac262;
+  --lego-accent-600: #7dd182;
+  --lego-accent-700: #a4e0a7;
+  --lego-accent-800: #d0f0d1;
+  --lego-accent-900: #ecf7ec;
+  --lego-accent-950: #ecf7ec;
+  --lego-accent-ink: var(--lego-accent-500);
+  --lego-accent-hover: var(--lego-accent-600);
+  --lego-on-accent: #161823;
+}
+
+.lego-theme.lego-dark.lego-grey {
+  --lego-accent-50: #1c1f23;
+  --lego-accent-100: #2e3238;
+  --lego-accent-200: #41464c;
+  --lego-accent-300: #555b61;
+  --lego-accent-400: #6b7075;
+  --lego-accent-500: #888d92;
+  --lego-accent-600: #a7abb0;
+  --lego-accent-700: #c6cacd;
+  --lego-accent-800: #e6e8ea;
+  --lego-accent-900: #f9f9f9;
+  --lego-accent-950: #f9f9f9;
+  --lego-accent-ink: var(--lego-accent-600);
+  --lego-accent-hover: var(--lego-accent-600);
+  --lego-on-accent: #161823;
+}
+
+.lego-theme.lego-dark.lego-indigo {
+  --lego-accent-50: #171d63;
+  --lego-accent-100: #1f2878;
+  --lego-accent-200: #28348c;
+  --lego-accent-300: #3342a1;
+  --lego-accent-400: #3f51b5;
+  --lego-accent-500: #5e6fc4;
+  --lego-accent-600: #8090d3;
+  --lego-accent-700: #a7b3e1;
+  --lego-accent-800: #d1d8f0;
+  --lego-accent-900: #eceff8;
+  --lego-accent-950: #eceff8;
+  --lego-accent-ink: var(--lego-accent-600);
+  --lego-accent-hover: var(--lego-accent-400);
+  --lego-on-accent: #ffffff;
+}
+
+.lego-theme.lego-dark.lego-light-blue {
+  --lego-accent-50: #00355f;
+  --lego-accent-100: #004b83;
+  --lego-accent-200: #0063a7;
+  --lego-accent-300: #007bca;
+  --lego-accent-400: #0095ee;
+  --lego-accent-500: #30acf1;
+  --lego-accent-600: #62c3f5;
+  --lego-accent-700: #95d8f8;
+  --lego-accent-800: #c9ecfc;
+  --lego-accent-900: #e9f7fd;
+  --lego-accent-950: #e9f7fd;
+  --lego-accent-ink: var(--lego-accent-500);
+  --lego-accent-hover: var(--lego-accent-600);
+  --lego-on-accent: #161823;
+}
+
+.lego-theme.lego-dark.lego-light-green {
+  --lego-accent-50: #253d12;
+  --lego-accent-100: #395b1b;
+  --lego-accent-200: #4e7926;
+  --lego-accent-300: #649830;
+  --lego-accent-400: #7bb63c;
+  --lego-accent-500: #93c55b;
+  --lego-accent-600: #add37e;
+  --lego-accent-700: #c8e2a5;
+  --lego-accent-800: #e3f0d0;
+  --lego-accent-900: #f3f8ec;
+  --lego-accent-950: #f3f8ec;
+  --lego-accent-ink: var(--lego-accent-500);
+  --lego-accent-hover: var(--lego-accent-600);
+  --lego-on-accent: #161823;
+}
+
+.lego-theme.lego-dark.lego-lime {
+  --lego-accent-50: #2f4600;
+  --lego-accent-100: #486800;
+  --lego-accent-200: #638b00;
+  --lego-accent-300: #7eae00;
+  --lego-accent-400: #9bd100;
+  --lego-accent-500: #a7da2c;
+  --lego-accent-600: #b7e35b;
+  --lego-accent-700: #cbed8e;
+  --lego-accent-800: #e3f6c5;
+  --lego-accent-900: #f2fae6;
+  --lego-accent-950: #f2fae6;
+  --lego-accent-ink: var(--lego-accent-500);
+  --lego-accent-hover: var(--lego-accent-600);
+  --lego-on-accent: #161823;
+}
+
+.lego-theme.lego-dark.lego-orange {
+  --lego-accent-50: #541d00;
+  --lego-accent-100: #7e3100;
+  --lego-accent-200: #a84a00;
+  --lego-accent-300: #d26700;
+  --lego-accent-400: #fc8800;
+  --lego-accent-500: #fda633;
+  --lego-accent-600: #fdc165;
+  --lego-accent-700: #fed998;
+  --lego-accent-800: #feeecc;
+  --lego-accent-900: #fff8ea;
+  --lego-accent-950: #fff8ea;
+  --lego-accent-ink: var(--lego-accent-500);
+  --lego-accent-hover: var(--lego-accent-600);
+  --lego-on-accent: #161823;
+}
+
+.lego-theme.lego-dark.lego-pink {
+  --lego-accent-50: #5a012b;
+  --lego-accent-100: #7e053a;
+  --lego-accent-200: #a20b48;
+  --lego-accent-300: #c51356;
+  --lego-accent-400: #e91e63;
+  --lego-accent-500: #ed487b;
+  --lego-accent-600: #f27396;
+  --lego-accent-700: #f6a0b5;
+  --lego-accent-800: #fbcfd8;
+  --lego-accent-900: #fdecef;
+  --lego-accent-950: #fdecef;
+  --lego-accent-ink: var(--lego-accent-600);
+  --lego-accent-hover: var(--lego-accent-600);
+  --lego-on-accent: #161823;
+}
+
+.lego-theme.lego-dark.lego-red {
+  --lego-accent-50: #6a0103;
+  --lego-accent-100: #8e0805;
+  --lego-accent-200: #b2140c;
+  --lego-accent-300: #d52515;
+  --lego-accent-400: #f93920;
+  --lego-accent-500: #fa664c;
+  --lego-accent-600: #fb9078;
+  --lego-accent-700: #fdb7a5;
+  --lego-accent-800: #feddd2;
+  --lego-accent-900: #fef2ed;
+  --lego-accent-950: #fef2ed;
+  --lego-accent-ink: var(--lego-accent-500);
+  --lego-accent-hover: var(--lego-accent-600);
+  --lego-on-accent: #161823;
+}
+
+.lego-theme.lego-dark.lego-teal {
+  --lego-accent-50: #003c3a;
+  --lego-accent-100: #005955;
+  --lego-accent-200: #00776f;
+  --lego-accent-300: #009589;
+  --lego-accent-400: #00b3a1;
+  --lego-accent-500: #27c2b0;
+  --lego-accent-600: #54d1c1;
+  --lego-accent-700: #87e0d3;
+  --lego-accent-800: #c0f0e8;
+  --lego-accent-900: #e4f7f4;
+  --lego-accent-950: #e4f7f4;
+  --lego-accent-ink: var(--lego-accent-500);
+  --lego-accent-hover: var(--lego-accent-600);
+  --lego-on-accent: #161823;
+}
+
+.lego-theme.lego-dark.lego-violet {
+  --lego-accent-50: #281475;
+  --lego-accent-100: #361c8a;
+  --lego-accent-200: #46259e;
+  --lego-accent-300: #572fb3;
+  --lego-accent-400: #6a3ac7;
+  --lego-accent-500: #885bd2;
+  --lego-accent-600: #a67fdd;
+  --lego-accent-700: #c4a7e9;
+  --lego-accent-800: #e2d1f4;
+  --lego-accent-900: #f3edf9;
+  --lego-accent-950: #f3edf9;
+  --lego-accent-ink: var(--lego-accent-600);
+  --lego-accent-hover: var(--lego-accent-400);
+  --lego-on-accent: #ffffff;
+}
+
+.lego-theme.lego-dark.lego-purple {
+  --lego-accent-50: #361270;
+  --lego-accent-100: #4e1c94;
+  --lego-accent-200: #6928b8;
+  --lego-accent-300: #8636db;
+  --lego-accent-400: #a647ff;
+  --lego-accent-500: #bd6cff;
+  --lego-accent-600: #d191ff;
+  --lego-accent-700: #e3b5ff;
+  --lego-accent-800: #f2daff;
+  --lego-accent-900: #f8edff;
+  --lego-accent-950: #f8edff;
+  --lego-accent-ink: var(--lego-accent-500);
+  --lego-accent-hover: var(--lego-accent-600);
+  --lego-on-accent: #161823;
+}
+
+.lego-theme.lego-dark.lego-yellow {
+  --lego-accent-50: #534800;
+  --lego-accent-100: #7d6a00;
+  --lego-accent-200: #a78b00;
+  --lego-accent-300: #d0aa00;
+  --lego-accent-400: #fac800;
+  --lego-accent-500: #fbda32;
+  --lego-accent-600: #fce865;
+  --lego-accent-700: #fdf398;
+  --lego-accent-800: #fefbcb;
+  --lego-accent-900: #fffdea;
+  --lego-accent-950: #fffdea;
+  --lego-accent-ink: var(--lego-accent-500);
+  --lego-accent-hover: var(--lego-accent-600);
+  --lego-on-accent: #161823;
+}

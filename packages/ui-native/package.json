@@ -1,0 +1,37 @@
+{
+  "name": "@lego/ui-native",
+  "version": "0.1.0",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    }
+  },
+  "sideEffects": false,
+  "scripts": {
+    "build": "node ../../scripts/require-release.mjs && tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@lego/core": "workspace:^",
+    "@lego/styles": "workspace:^",
+    "@lego/shared": "workspace:^"
+  },
+  "peerDependencies": {
+    "react": "^19.1.0",
+    "react-native": ">=0.81 <1"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.17",
+    "react": "19.1.0",
+    "react-native": "0.81.5"
+  }
+}

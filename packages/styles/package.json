@@ -1,0 +1,47 @@
+{
+  "name": "@lego/styles",
+  "version": "0.1.0",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    "./web.css": "./src/web.css",
+    "./mobile.css": "./src/mobile.css",
+    "./tokens.scss": "./src/tokens.scss",
+    "./uno": "./src/uno.ts",
+    "./native": "./src/native.ts"
+  },
+  "publishConfig": {
+    "exports": {
+      "./web.css": "./dist/web.css",
+      "./mobile.css": "./dist/mobile.css",
+      "./tokens.scss": "./dist/tokens.scss",
+      "./uno": {
+        "types": "./dist/uno.d.ts",
+        "default": "./dist/uno.js"
+      },
+      "./native": {
+        "types": "./dist/native.d.ts",
+        "default": "./dist/native.js"
+      }
+    }
+  },
+  "sideEffects": [
+    "**/*.css",
+    "**/*.scss"
+  ],
+  "scripts": {
+    "build": "node ../../scripts/require-release.mjs && node scripts/build.mjs && tailwindcss -i src/web.css -o dist/web.css --minify && node scripts/check-dist.mjs && tsc -p tsconfig.json",
+    "test": "pnpm --workspace-root exec vitest run packages/styles/tests",
+    "tokens:native": "node scripts/native-tokens.mjs"
+  },
+  "devDependencies": {
+    "@heroui/styles": "3.2.8",
+    "@tailwindcss/cli": "4.3.5",
+    "tailwindcss": "4.3.5"
+  },
+  "dependencies": {
+    "@lego/core": "workspace:^"
+  }
+}

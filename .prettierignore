@@ -1,0 +1,9 @@
+**/dist/
+**/dist-*/
+**/node_modules/
+**/.cache/
+**/.swc/
+**/.temp/
+pnpm-lock.yaml
+
+**/.expo/

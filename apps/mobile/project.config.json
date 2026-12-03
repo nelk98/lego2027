@@ -1,0 +1,7 @@
+{
+  "miniprogramRoot": ".cache/dev/weapp/",
+  "projectname": "lego-mobile",
+  "compileType": "miniprogram",
+  "appid": "touristappid",
+  "setting": { "es6": true, "minified": true }
+}

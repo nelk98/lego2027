@@ -1,0 +1,10 @@
+{
+  "expo": {
+    "name": "Lego Native",
+    "slug": "lego-native",
+    "version": "0.1.0",
+    "platforms": ["ios", "android"],
+    "ios": { "bundleIdentifier": "dev.lego.playground" },
+    "android": { "package": "dev.lego.playground" }
+  }
+}

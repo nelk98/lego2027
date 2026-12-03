@@ -1,0 +1,47 @@
+{
+  "name": "@lego/mobile",
+  "private": true,
+  "scripts": {
+    "dev:h5": "taro build --type h5 --watch",
+    "dev:weapp": "taro build --type weapp --watch",
+    "build:h5": "taro build --type h5",
+    "build:weapp": "taro build --type weapp",
+    "typecheck": "tsc --noEmit",
+    "test:outputs": "node --test tests/outputs.test.mjs"
+  },
+  "dependencies": {
+    "@babel/runtime": "7.28.4",
+    "@lego/core": "workspace:*",
+    "@lego/platform": "workspace:*",
+    "@lego/styles": "workspace:*",
+    "@lego/ui-mobile": "workspace:*",
+    "@tarojs/components": "4.1.9",
+    "@tarojs/runtime": "4.1.9",
+    "@tarojs/shared": "4.1.9",
+    "@tarojs/taro": "4.1.9",
+    "@tarojs/taro-h5": "4.1.9",
+    "tslib": "2.8.1",
+    "@tarojs/react": "4.1.9",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@babel/core": "7.28.5",
+    "@tarojs/cli": "4.1.9",
+    "@tarojs/helper": "4.1.9",
+    "@tarojs/plugin-platform-h5": "4.1.9",
+    "@tarojs/plugin-platform-weapp": "4.1.9",
+    "@tarojs/webpack5-runner": "4.1.9",
+    "@unocss/webpack": "66.5.4",
+    "babel-preset-taro": "4.1.9",
+    "less": "4.4.2",
+    "typescript": "5.8.3",
+    "webpack": "5.91.0",
+    "@tarojs/plugin-framework-react": "4.1.9",
+    "@babel/preset-react": "7.28.5",
+    "@types/react": "18.3.27",
+    "@types/react-dom": "18.3.7",
+    "@pmmmwh/react-refresh-webpack-plugin": "0.5.17",
+    "react-refresh": "0.14.2"
+  }
+}

@@ -1,0 +1,7 @@
+# React Native 调试应用
+
+在仓库根目录安装依赖后，运行 `pnpm -C apps/native ios` 或 `pnpm -C apps/native android`。使用匹配 Expo SDK 54 的 Expo Go 和模拟器，也可运行 `pnpm -C apps/native dev` 后用同网段设备访问 Metro。
+
+页面展示 16 种主题色与深浅模式。选择会通过 AsyncStorage 保存在当前应用中。应用和包通过 Metro 的工作区解析直接编译 TSX 源码。
+
+运行 `pnpm -C apps/native bundle` 可在 `.cache/bundle` 中生成 Android 与 iOS 各自的 Hermes 字节码及资源清单。此命令用于验证原生端 JavaScript 资源。安装用的 IPA 和 APK 需通过 Expo 的原生构建流程生成。

@@ -1,0 +1,28 @@
+{
+  "name": "@lego/shared",
+  "version": "0.1.0",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./mobile-controls": "./src/mobile-controls.ts"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      },
+      "./mobile-controls": {
+        "types": "./dist/mobile-controls.d.ts",
+        "default": "./dist/mobile-controls.js"
+      }
+    }
+  },
+  "sideEffects": false,
+  "scripts": {
+    "build": "node ../../scripts/require-release.mjs && tsc -p tsconfig.json"
+  }
+}

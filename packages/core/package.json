@@ -1,0 +1,31 @@
+{
+  "name": "@lego/core",
+  "version": "0.1.0",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    "./theme": "./src/theme.ts",
+    "./pagination": "./src/pagination.ts"
+  },
+  "publishConfig": {
+    "exports": {
+      "./theme": {
+        "types": "./dist/theme.d.ts",
+        "import": "./dist/theme.js"
+      },
+      "./pagination": {
+        "types": "./dist/pagination.d.ts",
+        "import": "./dist/pagination.js"
+      }
+    }
+  },
+  "sideEffects": false,
+  "scripts": {
+    "build": "node ../../scripts/require-release.mjs && tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@lego/shared": "workspace:^"
+  }
+}

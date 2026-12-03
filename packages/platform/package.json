@@ -1,0 +1,44 @@
+{
+  "name": "@lego/platform",
+  "version": "0.1.0",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./web": "./src/web.ts",
+    "./taro": "./src/taro.ts"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      },
+      "./web": {
+        "types": "./dist/web.d.ts",
+        "import": "./dist/web.js"
+      },
+      "./taro": {
+        "types": "./dist/taro.d.ts",
+        "import": "./dist/taro.js"
+      }
+    }
+  },
+  "sideEffects": false,
+  "scripts": {
+    "build": "node ../../scripts/require-release.mjs && tsc -p tsconfig.json"
+  },
+  "peerDependencies": {
+    "@tarojs/taro": "^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@tarojs/taro": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@tarojs/taro": "4.1.9"
+  }
+}

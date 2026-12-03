@@ -1,0 +1,22 @@
+.lego-panel {
+  padding: 32px;
+  background: var(--lego-surface);
+  border: 1px solid var(--lego-border);
+  border-radius: 26px;
+}
+.lego-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+}
+.lego-panel-title {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--lego-text);
+}
+.lego-panel-label {
+  color: var(--lego-muted);
+  font-size: 20px;
+  letter-spacing: 2px;
+}

@@ -1,0 +1,18 @@
+// Opt in with @use. Loading this module has no CSS side effects.
+@function theme($token) {
+  @return var(--lego-#{$token});
+}
+
+$color-primary: theme(accent);
+$color-primary-ink: theme(accent-ink);
+$color-text-primary-bg: theme(on-accent);
+$color-text-base: theme(text);
+$color-text-secondary: theme(muted);
+$color-bg-default: theme(bg);
+$color-surface: theme(surface);
+$color-border: theme(border);
+
+@mixin safe-area-inset-bottom($property, $space: 0px) {
+  #{$property}: $space;
+  #{$property}: calc(#{$space} + env(safe-area-inset-bottom));
+}

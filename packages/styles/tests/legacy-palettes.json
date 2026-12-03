@@ -1,0 +1,70 @@
+{
+  "source": "nelk98/lego-1@f3f3dba61e258d69d81e591ddfd0716dc4a07a47/shared/src/style/color.scss",
+  "shades": ["50", "100", "200", "300", "400", "500", "600", "700", "800", "900", "950"],
+  "palettes": {
+    "amber": {
+      "light": "#fefbeb #fcf5ce #f9e89e #f6d86f #f3c641 #f0b114 #c88a0f #a0660a #784606 #502b03 #502b03",
+      "dark": "#502b03 #784606 #a0660a #c88a0f #f0b114 #f3c641 #f6d86f #f9e89e #fcf5ce #fefbeb #fefbeb"
+    },
+    "blue": {
+      "light": "#eaf5ff #cbe7fe #98cdfd #65b2fc #3295fb #0064fa #0062d6 #004fb3 #003d8f #002c6b #002c6b",
+      "dark": "#002c6b #003d8f #004fb3 #0062d6 #0064fa #3295fb #65b2fc #98cdfd #cbe7fe #eaf5ff #eaf5ff"
+    },
+    "cyan": {
+      "light": "#e5f7f8 #c2eff0 #8adde2 #58cbd3 #2cb8c5 #05a4b6 #038698 #016979 #004d5b #00323d #00323d",
+      "dark": "#00323d #004d5b #016979 #038698 #05a4b6 #2cb8c5 #58cbd3 #8adde2 #c2eff0 #e5f7f8 #e5f7f8"
+    },
+    "green": {
+      "light": "#ecf7ec #d0f0d1 #a4e0a7 #7dd182 #5ac262 #3bb346 #30953b #25772f #1b5924 #113c18 #113c18",
+      "dark": "#113c18 #1b5924 #25772f #30953b #3bb346 #5ac262 #7dd182 #a4e0a7 #d0f0d1 #ecf7ec #ecf7ec"
+    },
+    "grey": {
+      "light": "#f9f9f9 #e6e8ea #c6cacd #a7abb0 #888d92 #6b7075 #555b61 #41464c #2e3238 #1c1f23 #1c1f23",
+      "dark": "#1c1f23 #2e3238 #41464c #555b61 #6b7075 #888d92 #a7abb0 #c6cacd #e6e8ea #f9f9f9 #f9f9f9"
+    },
+    "indigo": {
+      "light": "#eceff8 #d1d8f0 #a7b3e1 #8090d3 #5e6fc4 #3f51b5 #3342a1 #28348c #1f2878 #171d63 #171d63",
+      "dark": "#171d63 #1f2878 #28348c #3342a1 #3f51b5 #5e6fc4 #8090d3 #a7b3e1 #d1d8f0 #eceff8 #eceff8"
+    },
+    "light-blue": {
+      "light": "#e9f7fd #c9ecfc #95d8f8 #62c3f5 #30acf1 #0095ee #007bca #0063a7 #004b83 #00355f #00355f",
+      "dark": "#00355f #004b83 #0063a7 #007bca #0095ee #30acf1 #62c3f5 #95d8f8 #c9ecfc #e9f7fd #e9f7fd"
+    },
+    "light-green": {
+      "light": "#f3f8ec #e3f0d0 #c8e2a5 #add37e #93c55b #7bb63c #649830 #4e7926 #395b1b #253d12 #253d12",
+      "dark": "#253d12 #395b1b #4e7926 #649830 #7bb63c #93c55b #add37e #c8e2a5 #e3f0d0 #f3f8ec #f3f8ec"
+    },
+    "lime": {
+      "light": "#f2fae6 #e3f6c5 #cbed8e #b7e35b #a7da2c #9bd100 #7eae00 #638b00 #486800 #2f4600 #2f4600",
+      "dark": "#2f4600 #486800 #638b00 #7eae00 #9bd100 #a7da2c #b7e35b #cbed8e #e3f6c5 #f2fae6 #f2fae6"
+    },
+    "orange": {
+      "light": "#fff8ea #feeecc #fed998 #fdc165 #fda633 #fc8800 #d26700 #a84a00 #7e3100 #541d00 #541d00",
+      "dark": "#541d00 #7e3100 #a84a00 #d26700 #fc8800 #fda633 #fdc165 #fed998 #feeecc #fff8ea #fff8ea"
+    },
+    "pink": {
+      "light": "#fdecef #fbcfd8 #f6a0b5 #f27396 #ed487b #e91e63 #c51356 #a20b48 #7e053a #5a012b #5a012b",
+      "dark": "#5a012b #7e053a #a20b48 #c51356 #e91e63 #ed487b #f27396 #f6a0b5 #fbcfd8 #fdecef #fdecef"
+    },
+    "red": {
+      "light": "#fef2ed #feddd2 #fdb7a5 #fb9078 #fa664c #f93920 #d52515 #b2140c #8e0805 #6a0103 #6a0103",
+      "dark": "#6a0103 #8e0805 #b2140c #d52515 #f93920 #fa664c #fb9078 #fdb7a5 #feddd2 #fef2ed #fef2ed"
+    },
+    "teal": {
+      "light": "#e4f7f4 #c0f0e8 #87e0d3 #54d1c1 #27c2b0 #00b3a1 #009589 #00776f #005955 #003c3a #003c3a",
+      "dark": "#003c3a #005955 #00776f #009589 #00b3a1 #27c2b0 #54d1c1 #87e0d3 #c0f0e8 #e4f7f4 #e4f7f4"
+    },
+    "violet": {
+      "light": "#f3edf9 #e2d1f4 #c4a7e9 #a67fdd #885bd2 #6a3ac7 #572fb3 #46259e #361c8a #281475 #281475",
+      "dark": "#281475 #361c8a #46259e #572fb3 #6a3ac7 #885bd2 #a67fdd #c4a7e9 #e2d1f4 #f3edf9 #f3edf9"
+    },
+    "purple": {
+      "light": "#f8edff #f2daff #e3b5ff #d191ff #bd6cff #a647ff #8636db #6928b8 #4e1c94 #361270 #361270",
+      "dark": "#361270 #4e1c94 #6928b8 #8636db #a647ff #bd6cff #d191ff #e3b5ff #f2daff #f8edff #f8edff"
+    },
+    "yellow": {
+      "light": "#fffdea #fefbcb #fdf398 #fce865 #fbda32 #fac800 #d0aa00 #a78b00 #7d6a00 #534800 #534800",
+      "dark": "#534800 #7d6a00 #a78b00 #d0aa00 #fac800 #fbda32 #fce865 #fdf398 #fefbcb #fffdea #fffdea"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+name: Verify Lego
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      # Source consumers must work before any library has a dist directory.
+      - run: pnpm test
+      - run: pnpm build:web && pnpm -C apps/mobile typecheck && pnpm build:h5 && pnpm build:weapp && pnpm -C apps/mobile test:outputs
+      - run: pnpm -C apps/native typecheck && pnpm build:native
+      - run: pnpm check:source
+      - run: pnpm exec playwright-core install --with-deps chromium
+      - run: pnpm test:browser
+      - run: pnpm build && pnpm check:pack
+      - run: pnpm test:consumers
+        env:
+          LEGO_TEST_BROWSER: '1'

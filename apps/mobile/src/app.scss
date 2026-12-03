@@ -1,0 +1,102 @@
+@use '@lego/styles/tokens.scss' as lego;
+
+.lab {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 32px;
+  @include lego.safe-area-inset-bottom(padding-bottom, 32px);
+  background: lego.theme(bg);
+  color: lego.theme(text);
+  font-family: system-ui, sans-serif;
+}
+.lab-inner {
+  max-width: 920px;
+  margin: 0 auto;
+}
+.lab-brand {
+  padding-bottom: 22px;
+  border-bottom: 1px solid lego.theme(border);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+.lab-title,
+.lab-description,
+.lab-preview-label,
+.lab-preview-title,
+.lab-preview-meta,
+.lab-status {
+  display: block;
+}
+.lab-title {
+  margin-top: 44px;
+  font-size: 64px;
+  line-height: 1.35;
+  font-weight: 800;
+  letter-spacing: -2px;
+}
+.lab-description,
+.lab-status {
+  font-size: 26px;
+  line-height: 1.65;
+}
+.lab-description {
+  margin: 10px 0 32px;
+}
+.lab-preview {
+  position: relative;
+  overflow: hidden;
+  padding: 36px;
+  background: lego.theme(accent);
+  color: lego.theme(on-accent);
+  border-radius: 26px;
+}
+.lab-preview-label {
+  font-size: 20px;
+  letter-spacing: 3px;
+}
+.lab-preview-title {
+  margin: 32px 0 6px;
+  font-size: 56px;
+  font-weight: 700;
+}
+.lab-preview-meta {
+  font-size: 23px;
+}
+.lab-art {
+  position: absolute;
+  right: -38px;
+  top: -42px;
+  width: 240px;
+  height: 240px;
+}
+.lab-ring {
+  position: absolute;
+  inset: 0;
+  border: 30px solid currentColor;
+  border-radius: 50%;
+  opacity: 0.23;
+}
+.lab-ring-small {
+  inset: 68px;
+  border-width: 18px;
+  opacity: 0.55;
+}
+.lab .lego-panel {
+  margin-top: 20px;
+}
+.lab-options {
+  gap: 12px;
+}
+.lab-status {
+  margin: 24px 4px;
+  font-size: 23px;
+}
+
+.lab-colors {
+  flex-wrap: wrap;
+}
+.lab-colors .lego-choice {
+  flex: 0 0 calc((100% - 36px) / 4);
+  padding: 0;
+}
