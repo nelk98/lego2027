@@ -1,3 +1,6 @@
+// VitePress 的无层级重置也会覆盖欢迎窗口和挂载在 body 下的弹层。
+body:has(.builder-page) .theme-control-body :is(button, input),
+#app .theme-welcome button,
 #app .theme-builder :is(button, input, h2, h3, p, table, th, td, tr) {
   all: revert-layer;
 }
@@ -350,21 +353,40 @@
     font-size: 16px;
   }
   .theme-history button:nth-child(3) {
-    margin-inline-start: 8px;
+    margin-inline-start: 16px;
+  }
+  .theme-history {
+    position: relative;
+    gap: 12px;
+    &::before {
+      content: '';
+      position: absolute;
+      left: 98px;
+      height: 24px;
+      width: 1px;
+      background: var(--separator);
+    }
   }
   .theme-tools button:first-child {
     display: flex;
-    width: 62px;
+    width: 60px;
+    border-radius: 999px;
     gap: 0;
     span {
       display: grid;
       place-items: center;
       border-radius: 50%;
-      width: 26px;
-      height: 26px;
+      width: 24px;
+      height: 24px;
+      color: var(--muted);
+      svg {
+        width: 14px;
+        height: 14px;
+      }
     }
     .active {
       background: var(--surface);
+      color: var(--foreground);
     }
   }
   .theme-workspace {
@@ -405,9 +427,19 @@
     padding: 24px 0;
     align-items: end;
   }
+  .gallery-panel .tabs__tab {
+    padding-inline: 8px;
+    white-space: nowrap;
+  }
+  .gallery-panel .tabs__list {
+    width: 100%;
+  }
+  .gallery-panel .input-otp__slot {
+    width: min(38px, 13cqi);
+  }
   .toolbar-field {
     display: grid;
-    gap: 4px;
+    gap: 8px;
   }
   .toolbar-label {
     display: flex;
@@ -436,6 +468,8 @@
   }
   .toolbar-select > svg:last-child {
     margin-left: auto;
+    width: 12px;
+    color: var(--muted);
   }
   .color-picker-trigger {
     padding: 0;
@@ -489,57 +523,69 @@
     background: transparent;
   }
   @media (max-width: 1199px) {
-    .theme-history {
+    .builder-header {
+      padding-inline: 8px;
+      margin-bottom: 36px;
+      flex-wrap: nowrap;
+      gap: 16px;
+    }
+    .theme-history::before,
+    .theme-history button:nth-child(-n + 2),
+    .theme-scenes {
       display: none;
     }
-    .theme-toolbar {
-      max-width: 670px;
-      margin: 0 auto;
-    }
-    .theme-scenes {
-      position: static;
-      transform: none;
-      margin: auto;
-    }
-    .theme-tools {
+    .theme-history button:nth-child(3) {
       margin: 0;
     }
-  }
-  @media (max-width: 740px) {
-    .theme-scenes {
-      order: 0;
-      flex-basis: auto;
+    .builder-header .sample-row {
+      gap: 8px;
     }
+    .theme-tools {
+      margin-left: auto;
+    }
+  }
+  @media (min-width: 640px) and (max-width: 1199px) {
+    .theme-toolbar {
+      display: grid;
+      grid-template-columns: repeat(3, auto);
+      justify-content: center;
+    }
+    input.color-range[aria-label='强调色滑杆'] {
+      width: 129px;
+    }
+  }
+  @media (max-width: 359px) {
     .builder-header {
-      flex-wrap: nowrap;
+      padding: 0;
+      gap: 4px;
     }
-    .theme-tools {
-      margin-left: auto;
-    }
-  }
-  @media (max-width: 1023px) {
-    .theme-scenes {
-      display: none;
-    }
-    .theme-tools {
-      margin-left: auto;
+    .builder-header .sample-row {
+      gap: 3px;
     }
   }
   @media (max-width: 639px) {
     padding: 0 16px;
-    .builder-header {
-      margin-bottom: 20px;
+    .theme-history button:last-child {
+      display: none;
     }
     .theme-toolbar {
       width: 100%;
-      padding: 12px 8px max(16px, env(safe-area-inset-bottom));
+      padding: 24px 8px max(16px, env(safe-area-inset-bottom));
       justify-content: space-between;
     }
     .theme-toolbar > button:first-child {
       width: calc(100% - 56px);
       border-radius: 12px;
-      justify-content: space-between;
+      background: var(--field-background);
+      box-shadow: var(--field-shadow);
+      font-size: 14px;
+      justify-content: start;
       padding: 0 14px;
+      svg {
+        margin-inline-start: auto;
+        width: 12px;
+        color: var(--muted);
+      }
     }
     .theme-toolbar > button:last-child {
       width: 36px;
@@ -554,6 +600,9 @@
   font-weight: 700;
 }
 .theme-welcome {
+  &:focus {
+    outline: none;
+  }
   position: fixed;
   inset: 0;
   margin: auto;
@@ -570,13 +619,16 @@
   h2 {
     font-size: 16px;
     font-weight: 550;
-    margin: 20px 0 8px;
+    margin: 24px 0 8px;
   }
   p {
     color: var(--muted);
     font-size: 14px;
     line-height: 20px;
     margin: 0 0 20px;
+  }
+  p:last-of-type {
+    margin-bottom: 26px;
   }
   .welcome-picture {
     height: 256px;

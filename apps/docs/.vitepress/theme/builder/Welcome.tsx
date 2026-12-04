@@ -11,6 +11,7 @@ export function Welcome() {
       /* 禁用存储时仍可查看引导。 */
     }
     ref.current?.showModal()
+    ref.current?.focus({ preventScroll: true })
   }, [])
   return (
     <dialog

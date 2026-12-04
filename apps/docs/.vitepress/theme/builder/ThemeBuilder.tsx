@@ -77,6 +77,17 @@ function Builder() {
   const [share, setShare] = useState('')
   const sheet = useRef<HTMLDialogElement>(null)
   const [mobile, setMobile] = useState(() => matchMedia('(max-width: 639px)').matches)
+  // HeroUI 的浮层默认挂在 body，离开编辑器时恢复文档站主题。
+  useEffect(() => {
+    const { dataset } = document.body
+    const previous = dataset.theme
+    dataset.theme = mode
+    return () => {
+      if (previous === undefined) delete dataset.theme
+      else dataset.theme = previous
+    }
+  }, [mode])
+
   useEffect(() => {
     const query = matchMedia('(max-width: 639px)')
     const resize = () => setMobile(query.matches)

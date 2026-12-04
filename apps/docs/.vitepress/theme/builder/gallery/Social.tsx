@@ -1,4 +1,11 @@
 /*! 改编自 HeroUI v3 1779d14 的中文官网示例。Copyright 2025 NextUI Inc.，Apache-2.0。 */
+import heroMark from './heroui_isotipo.png'
+import redAvatar from './red.jpg'
+import purpleAvatar from './purple.jpg'
+import orangeAvatar from './orange.jpg'
+import greenAvatar from './green.jpg'
+import blueAvatar from './blue.jpg'
+import blackAvatar from './black.jpg'
 import { Alert, Avatar, AvatarGroup, Button, Card, Description, InputOTP, Label, Link, Switch } from '@heroui/react'
 import { Icon } from '../Icon.tsx'
 import { useState } from 'react'
@@ -31,31 +38,31 @@ const copy = {
 }
 const avatars = [
   {
-    image: 'https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/blue.jpg',
+    image: blueAvatar,
     name: 'Blue'
   },
   {
-    image: 'https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/green.jpg',
+    image: greenAvatar,
     name: 'Green'
   },
   {
-    image: 'https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/purple.jpg',
+    image: purpleAvatar,
     name: 'Purple'
   },
   {
-    image: 'https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/orange.jpg',
+    image: orangeAvatar,
     name: 'Orange'
   },
   {
-    image: 'https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/red.jpg',
+    image: redAvatar,
     name: 'red'
   },
   {
-    image: 'https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/blue.jpg',
+    image: blueAvatar,
     name: 'Blue'
   },
   {
-    image: 'https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/avatars/black.jpg',
+    image: blackAvatar,
     name: 'Black'
   }
 ]
@@ -87,7 +94,7 @@ export function InputOTPDemo() {
 
   return (
     <div className="flex w-full justify-center">
-      <div className="flex w-[280px] flex-col items-start justify-center gap-2">
+      <div className="flex w-[280px] max-w-full flex-col items-start justify-center gap-2">
         <div className="flex flex-col items-start gap-1">
           <Label>{t.label}</Label>
           <p className="text-sm text-muted">{t.description}</p>
@@ -143,14 +150,11 @@ export function XProfileDemo() {
   const t = copy.xProfile
 
   return (
-    <Card className="w-full items-start justify-center xl:w-[400px]">
+    <Card className="w-full items-start justify-center @min-[1198px]:w-[400px]">
       <Card.Header className="items-top w-full flex-row justify-between">
         <div className="flex items-center gap-3">
           <Avatar size="sm">
-            <Avatar.Image
-              alt="HeroUI"
-              src="https://heroui-assets.nyc3.cdn.digitaloceanspaces.com/docs/heroui_isotipo.png"
-            />
+            <Avatar.Image alt="HeroUI" src={heroMark} />
             <Avatar.Fallback>H</Avatar.Fallback>
           </Avatar>
           <div className="flex h-full flex-col items-start justify-center">
@@ -190,7 +194,7 @@ export function AlertDemo() {
   const t = copy.alert
 
   return (
-    <Alert className="w-full items-center xl:w-[400px]">
+    <Alert className="w-full items-center @min-[1198px]:w-[400px]">
       <Alert.Indicator />
       <Alert.Content className="text-start">
         <Alert.Title className="leading-5">{t.title}</Alert.Title>

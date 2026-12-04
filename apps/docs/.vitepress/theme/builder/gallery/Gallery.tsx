@@ -19,9 +19,9 @@ import {
 import { LoginDemo, SubtleCardsDemo, AlertDialogDemo } from './Cards.tsx'
 export function Gallery() {
   return (
-    <div className="mx-auto grid w-fit grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-[auto_auto_auto]">
+    <div className="mx-auto grid w-fit max-w-full grid-cols-1 gap-8 @min-[680px]:grid-cols-2 @min-[942px]:grid-cols-[auto_auto_auto]">
       {/* Left */}
-      <div className="order-2 flex max-w-[360px] flex-col items-center gap-10 md:order-1">
+      <div className="order-2 flex max-w-[360px] flex-col items-center gap-10 @min-[680px]:order-1">
         <TextfieldDemo />
         <SelectDemo />
         <UIComponentsDemo />
@@ -31,7 +31,7 @@ export function Gallery() {
         <ListBoxDemo />
       </div>
       {/* Center */}
-      <div className="order-1 flex max-w-[360px] flex-col items-center gap-10 md:order-2">
+      <div className="order-1 flex max-w-[360px] flex-col items-center gap-10 @min-[680px]:order-2">
         <AvatarGroupDemo />
         <InputOTPDemo />
         <ButtonsDemo />
@@ -40,8 +40,8 @@ export function Gallery() {
         <AllowNotificationsDemo />
       </div>
       {/* Right */}
-      <div className="order-3 col-span-1 grid grid-cols-1 grid-rows-2 justify-items-center gap-5 self-start md:col-span-2 md:grid-cols-2 md:grid-rows-[auto_auto] lg:col-span-1 lg:max-w-[360px] lg:grid-cols-1">
-        <div className="row-span-2">
+      <div className="order-3 col-span-1 grid grid-cols-1 grid-rows-2 justify-items-center gap-5 self-start @min-[680px]:col-span-2 @min-[680px]:grid-cols-2 @min-[680px]:grid-rows-[auto_auto] @min-[942px]:col-span-1 @min-[942px]:max-w-[360px] @min-[942px]:grid-cols-1">
+        <div className="row-span-2 max-w-full">
           <LoginDemo />
         </div>
         <div className="align-self-start w-full">
