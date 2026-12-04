@@ -24,6 +24,7 @@ export default {
     badge: 'Badge 角标',
     separator: 'Separator 分隔线',
     kbd: 'Kbd 快捷键',
+    'list-view': 'ListView 列表',
     table: 'Table 表格'
   },
   导航与展开: {
@@ -35,6 +36,7 @@ export default {
     pagination: 'Pagination 分页'
   },
   弹层与反馈: {
+    'action-bar': 'ActionBar 浮动操作栏',
     dialog: 'Dialog 对话框',
     'confirm-dialog': 'ConfirmDialog 确认框',
     tooltip: 'Tooltip 提示气泡',

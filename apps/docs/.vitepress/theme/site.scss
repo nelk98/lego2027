@@ -150,10 +150,10 @@ html:root {
     vertical-align: top;
   }
   th:nth-child(1) {
-    width: 24%;
+    width: 23%;
   }
   th:nth-child(2) {
-    width: 31%;
+    width: 29%;
   }
   th:nth-child(3) {
     width: 15%;
@@ -186,13 +186,39 @@ html:root {
     td:first-child {
       font-weight: 600;
     }
-    td:nth-child(2)::before {
-      content: '类型　';
+    td:not(:first-child)::before {
+      content: attr(data-label);
+      display: inline-block;
+      min-width: 4em;
       color: var(--muted);
     }
-    td:nth-child(3)::before {
-      content: '默认值　';
-      color: var(--muted);
-    }
+  }
+}
+
+.lego-pro-badge {
+  display: inline-block;
+  margin-inline-start: 4px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--vp-c-brand-soft);
+  color: var(--vp-c-brand-1);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  vertical-align: middle;
+}
+
+#app .vp-doc #api ~ table {
+  th {
+    color: var(--vp-c-text-1);
+    background: var(--vp-c-bg-soft);
+  }
+  td:first-child code {
+    color: var(--vp-c-brand-1);
+    font-weight: 600;
+  }
+  td:nth-child(2) code {
+    background: transparent;
+    padding: 0;
   }
 }

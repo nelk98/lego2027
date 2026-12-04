@@ -2,7 +2,7 @@ import { useLayoutEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { defaultTheme, modes, createThemePreferences, type Theme } from '@lego/core/theme'
 import { createWebStorage } from '@lego/platform/web'
-import { Button, ConfirmDialog, Dialog } from '@lego/ui-web'
+import { Button, Chip, ConfirmDialog, Dialog } from '@lego/ui-web'
 import '@lego/styles/web.css'
 import '@lego/ui-web/components.css'
 import './screen.scss'
@@ -156,6 +156,18 @@ function App() {
           </div>
         </section>
         <ControlLab />
+        <section className="panel palette">
+          <h2>趋势标签</h2>
+          <Chip variant="soft" color="success">
+            ↗ +3.3%
+          </Chip>
+          <Chip variant="soft" color="danger">
+            ↘ -2.1%
+          </Chip>
+          <Chip variant="soft" color="default">
+            → 0.0%
+          </Chip>
+        </section>
       </main>
       <footer>
         <b>LEGO</b>

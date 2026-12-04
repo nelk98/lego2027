@@ -2,10 +2,12 @@ import playground from './playground.ts'
 import { defineConfig } from 'vitepress'
 import tailwind from '@tailwindcss/vite'
 
+import { menuTitle, componentDocs } from './component-docs.ts'
 import catalog from './catalog.ts'
 
 export default defineConfig({
   title: 'Lego',
+  markdown: { config: componentDocs },
   description: 'React 跨端组件与基础工具',
   lang: 'zh-CN',
   base: process.env.LEGO_DOCS_BASE || '/',
@@ -33,7 +35,10 @@ export default defineConfig({
       ...Object.entries(catalog).map(([text, components]) => ({
         text,
         collapsed: false,
-        items: Object.entries(components).map(([slug, text]) => ({ text, link: '/web/' + slug + '/' }))
+        items: Object.entries(components).map(([slug, text]) => ({
+          text: menuTitle(slug, text),
+          link: '/web/' + slug + '/'
+        }))
       })),
       { text: '移动端', items: [{ text: 'Taro 与 React Native', link: '/mobile' }] }
     ],

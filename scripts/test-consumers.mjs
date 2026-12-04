@@ -38,6 +38,11 @@ try {
     const pkg = JSON.parse(readFileSync(path, 'utf8'))
     for (const section of ['dependencies', 'devDependencies'])
       for (const name of Object.keys(pkg[section] ?? {})) if (name in overrides) pkg[section][name] = overrides[name]
+    if (app === 'web') {
+      // 独立项目同时编译文档示例，图标只用于示例。
+      const docs = JSON.parse(readFileSync(join(root, 'apps/docs/package.json'), 'utf8'))
+      pkg.devDependencies['@gravity-ui/icons'] = docs.devDependencies['@gravity-ui/icons']
+    }
     write(path, pkg)
   }
   // 在独立消费端编译并打包文档示例，校验发布包的类型和运行时导出。

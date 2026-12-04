@@ -10,6 +10,8 @@
 
 ## Web 应用
 
+菜单中的 Pro 标记表示组件参考 HeroUI Pro 的设计，由 Lego 实现。示例中的 `@gravity-ui/icons` 可替换为项目自己的图标。
+
 外部 React 19 项目应从公司配置的包源安装已发布版本。在应用入口加载样式一次。Electron 渲染进程采用相同接法。
 
 ```sh

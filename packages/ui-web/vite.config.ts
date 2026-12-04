@@ -5,6 +5,8 @@ export default defineConfig({
   plugins: [react()],
   build: {
     lib: { entry: 'src/index.ts', formats: ['es'], fileName: () => 'index.js' },
-    rollupOptions: { external: [/^react($|\/)/, /^react-dom($|\/)/, /^@heroui\/react($|\/)/] }
+    rollupOptions: {
+      external: [/^react-aria-components($|\/)/, /^react($|\/)/, /^react-dom($|\/)/, /^@heroui\/react($|\/)/]
+    }
   }
 })

@@ -2,14 +2,6 @@
 
 内置搜索图标和清空按钮，支持即时过滤和回车提交。
 
-## 引入
-
-首次使用请先[引入公共样式](../../guide)。
-
-```tsx
-import { SearchField } from '@lego/ui-web'
-```
-
 ## 基本用法
 
 输入关键词后按回车查看已提交的内容。
@@ -32,8 +24,6 @@ import { SearchField } from '@lego/ui-web'
 
 ## API
 
-常用参数如下，完整类型见 `SearchFieldProps`。默认值一栏的「—」表示可省略且未指定固定值。
-
 | 属性           | 类型                      | 默认值   | 说明                                  |
 | -------------- | ------------------------- | -------- | ------------------------------------- |
 | `label`        | `string`                  | —        | 可见标签，省略时提供 aria-label       |
@@ -51,4 +41,4 @@ import { SearchField } from '@lego/ui-web'
 
 ## 使用注意
 
-受控时在 onChange 中更新 value。传入 children 会替换自动生成的字段内容，适合需要自定义布局的场景。
+<!--@include: ../../.vitepress/notes/field.md-->

@@ -2,14 +2,6 @@
 
 输入数量或带步长的数值，内置增减按钮与键盘操作。
 
-## 引入
-
-首次使用请先[引入公共样式](../../guide)。
-
-```tsx
-import { NumberField } from '@lego/ui-web'
-```
-
 ## 基本用法
 
 试用加减按钮或上下方向键。
@@ -32,8 +24,6 @@ import { NumberField } from '@lego/ui-web'
 
 ## API
 
-常用参数如下，完整类型见 `NumberFieldProps`。默认值一栏的「—」表示可省略且未指定固定值。
-
 | 属性                  | 类型                       | 默认值   | 说明                                  |
 | --------------------- | -------------------------- | -------- | ------------------------------------- |
 | `label`               | `string`                   | —        | 可见标签，省略时提供 aria-label       |
@@ -52,4 +42,6 @@ import { NumberField } from '@lego/ui-web'
 
 ## 使用注意
 
-受控时在 onChange 中更新 value。传入 children 会替换自动生成的字段内容，适合需要自定义布局的场景。 数值通常在提交编辑或失焦时更新，清空可返回 NaN。
+<!--@include: ../../.vitepress/notes/field.md-->
+
+数值通常在提交编辑或失焦时更新，清空可返回 NaN。

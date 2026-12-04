@@ -37,7 +37,7 @@ try {
       .filter({ hasText: new RegExp('^' + title + ' ') })
       .waitFor()
     await stage.locator(':scope > *:visible').first().waitFor()
-    await page.locator('.vp-doc pre').filter({ hasText: '@lego/ui-web' }).nth(1).waitFor({ state: 'attached' })
+    await example().locator('pre').filter({ hasText: '@lego/ui-web' }).first().waitFor({ state: 'attached' })
   }
   // 直接访问没有 React 示例的页面，验证站点主题无需等待示例加载。
   async function background(selector, token) {
@@ -262,13 +262,13 @@ try {
   for (const slug of slugs) {
     await page.goto(new URL('web/' + slug + '/', origin).href)
     await stage.locator(':scope > *:visible').first().waitFor()
-    await page.locator('.vp-doc pre').filter({ hasText: '@lego/ui-web' }).nth(1).waitFor({ state: 'attached' })
+    await example().locator('pre').filter({ hasText: '@lego/ui-web' }).first().waitFor({ state: 'attached' })
     const name = Object.assign({}, ...Object.values(catalog))[slug].split(' ')[0]
     assert.equal(await example().locator('.demo-controls').count(), playgrounds[name] ? 1 : 0, slug)
     const examples = readdirSync(new URL('../apps/docs/web/' + slug + '/', import.meta.url)).filter(file =>
       file.endsWith('.tsx')
     )
-    assert.ok(examples.length >= 2, slug)
+    assert.ok(examples.includes('demo.tsx'), slug)
     for (const file of examples) {
       await example(file.slice(0, -4)).locator('.lego-demo-stage > :visible').first().waitFor()
     }
@@ -279,7 +279,46 @@ try {
     )
     const api = page.locator('#api ~ table').first()
     await api.waitFor()
+    const columns = ['属性', '类型', '默认值', '说明']
+    assert.deepEqual(await api.locator('th').allTextContents(), columns, slug)
+    assert.deepEqual(
+      await api
+        .locator('tbody tr')
+        .first()
+        .locator('td')
+        .evaluateAll(cells => cells.map(cell => cell.dataset.label)),
+      columns,
+      slug
+    )
+    assert.equal(await page.locator('.vp-doc').getByText('安装与样式', { exact: true }).count(), 1, slug)
+    if (['list-view', 'action-bar'].includes(slug)) {
+      assert.equal(await page.locator('.VPSidebar a[href$="/web/' + slug + '/"] .lego-pro-badge').textContent(), 'Pro')
+      assert.equal(
+        await page.locator('.vp-doc a[href="https://heroui.pro/docs/react/components/' + slug + '"]').count(),
+        1
+      )
+    }
     assert.ok(await api.evaluate(el => el.scrollWidth <= el.clientWidth + 1), slug + ' 参数表溢出')
+    if (slug === 'list-view') {
+      const rows = stage.getByRole('row')
+      assert.equal(await rows.count(), 6)
+      await rows.first().click()
+      await page.keyboard.press('ArrowDown')
+      await page.keyboard.press('Space')
+      assert.equal(await stage.getByRole('row', { selected: true }).count(), 2)
+    }
+    if (slug === 'action-bar') {
+      const bar = stage.getByRole('toolbar', { name: '文件批量操作' })
+      await stage.getByText('项目提案.pdf').click()
+      await stage.getByText('会议记录.md').click()
+      await bar.getByText('2', { exact: true }).waitFor()
+      for (const [label, key] of Object.entries({ 编辑: 'edit', 导出: 'export', 归档: 'archive', 删除: 'delete' })) {
+        await bar.getByRole('button', { name: label }).click()
+        await stage.getByText(`触发 ${key} · 2 项`).waitFor()
+      }
+      await bar.getByRole('button', { name: '清空选择' }).click()
+      await bar.waitFor({ state: 'hidden' })
+    }
     if (slug === 'button') {
       await button('提交表单').click()
       assert.ok(await button('提交表单').isDisabled())

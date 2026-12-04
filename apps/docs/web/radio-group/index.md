@@ -2,14 +2,6 @@
 
 从一组选项中选择一个字符串值。选项较少时平铺展示。
 
-## 引入
-
-首次使用请先[引入公共样式](../../guide)。
-
-```tsx
-import { RadioGroup } from '@lego/ui-web'
-```
-
 ## 基本用法
 
 选中后展示对应的 value。
@@ -32,8 +24,6 @@ import { RadioGroup } from '@lego/ui-web'
 
 ## API
 
-常用参数如下，完整类型见 `RadioGroupProps`。默认值一栏的「—」表示可省略且未指定固定值。
-
 | 属性           | 类型                      | 默认值   | 说明                            |
 | -------------- | ------------------------- | -------- | ------------------------------- |
 | `label`        | `string`                  | 必填     | 控件的可访问名称                |
@@ -46,4 +36,4 @@ import { RadioGroup } from '@lego/ui-web'
 
 ## 使用注意
 
-ChoiceOption 由 label、value 和可选的 disabled 组成。value 须唯一且稳定。
+<!--@include: ../../.vitepress/notes/choice.md-->

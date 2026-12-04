@@ -1,6 +1,6 @@
 # Web 与 Electron 组件
 
-先按[安装与接入](../guide)引入样式。所有示例都从 `@lego/ui-web` 导入组件，可直接操作或复制源码。
+先按[安装与接入](../guide)引入样式。组件从 `@lego/ui-web` 导入，示例可直接操作或复制源码。
 
 常规页面直接传属性和数据。表单优先使用 [TextField](./text-field/)，列表可以组合 [Table](./table/) 与 [Pagination](./pagination/)。需要自定义结构时，仍可使用 HeroUI 子组件。每页包含场景示例、可复制源码和常用参数。
 
@@ -31,6 +31,7 @@
 - [Badge 角标](./badge/)
 - [Separator 分隔线](./separator/)
 - [Kbd 快捷键](./kbd/)
+- [ListView 列表](./list-view/)
 - [Table 表格](./table/)
 
 ## 导航与展开
@@ -45,6 +46,7 @@
 ## 弹层与反馈
 
 - [Dialog 对话框](./dialog/)
+- [ActionBar 浮动操作栏](./action-bar/)
 - [ConfirmDialog 确认框](./confirm-dialog/)
 - [Tooltip 提示气泡](./tooltip/)
 - [Popover 浮层](./popover/)

@@ -1,0 +1,70 @@
+.lego-list-view-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+[data-lego-list] {
+  position: relative;
+  width: 100%;
+  min-height: 0;
+  overflow: auto;
+  border-radius: calc(2 * var(--radius));
+  &[data-empty] {
+    padding: 1rem;
+    color: var(--muted);
+  }
+}
+[data-lego-list='primary'] {
+  padding: 4px;
+  background: var(--surface-secondary);
+  .lego-list-row {
+    background: var(--surface);
+  }
+}
+
+.lego-list-row,
+.lego-list-content {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+.lego-list-content {
+  flex: 1;
+  > svg {
+    flex: none;
+  }
+}
+.lego-list-view-text {
+  overflow-wrap: anywhere;
+}
+.lego-list-description {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.lego-list-row {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--separator);
+  font-size: 0.875rem;
+  &:first-child {
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+  &:last-child {
+    border-radius: 0 0 var(--radius) var(--radius);
+    border-bottom: 0;
+  }
+  &[data-hovered] {
+    background: var(--surface-tertiary);
+  }
+  &[data-selected] {
+    background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  }
+  &[data-disabled] {
+    opacity: var(--disabled-opacity);
+  }
+  &[data-focus-visible] {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+}

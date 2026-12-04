@@ -31,7 +31,8 @@
   },
   "dependencies": {
     "@lego/styles": "workspace:^",
-    "@heroui/react": "3.2.8"
+    "@heroui/react": "3.2.8",
+    "react-aria-components": "1.22.1"
   },
   "devDependencies": {
     "vite": "6.4.1",

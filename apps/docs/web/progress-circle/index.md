@@ -2,14 +2,6 @@
 
 反馈异步任务的完成程度。环形适合紧凑布局，label 用作可访问名称。
 
-## 引入
-
-首次使用请先[引入公共样式](../../guide)。
-
-```tsx
-import { ProgressCircle } from '@lego/ui-web'
-```
-
 ## 基本用法
 
 通过 value 指定当前值。
@@ -31,8 +23,6 @@ import { ProgressCircle } from '@lego/ui-web'
 </ReactDemo>
 
 ## API
-
-常用参数如下，完整类型见 `ProgressCircleProps`。默认值一栏的「—」表示可省略且未指定固定值。
 
 | 属性                  | 类型      | 默认值  | 说明                        |
 | --------------------- | --------- | ------- | --------------------------- |

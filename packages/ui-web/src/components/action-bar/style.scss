@@ -1,0 +1,61 @@
+.lego-button.lego-action-bar-danger {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+
+.lego-action-bar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: max(1.5rem, env(safe-area-inset-bottom));
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  animation: lego-bar-enter 180ms ease-out;
+  transition:
+    opacity 180ms,
+    transform 180ms;
+
+  [role='toolbar'] {
+    max-width: calc(100% - 1rem);
+    overflow-x: auto;
+    padding: 6px 12px;
+    border-radius: calc(3 * var(--radius));
+    box-shadow: var(--overlay-shadow);
+    pointer-events: auto;
+  }
+  &[inert] {
+    animation: none;
+    opacity: 0;
+    transform: translateY(8px);
+    [role='toolbar'] {
+      pointer-events: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    transition: none;
+  }
+  @media (max-width: 639px) {
+    [role='toolbar'] {
+      padding: 4px 8px;
+    }
+    .lego-action-bar-label {
+      display: none;
+    }
+  }
+}
+
+.lego-action-bar-group {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+
+@keyframes lego-bar-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
