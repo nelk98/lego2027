@@ -299,6 +299,37 @@ try {
       )
     }
     assert.ok(await api.evaluate(el => el.scrollWidth <= el.clientWidth + 1), slug + ' 参数表溢出')
+    if (slug === 'scroll-view') {
+      const viewport = stage.getByRole('region', { name: '阅读目录' })
+      assert.ok(await viewport.evaluate(el => el.clientWidth === el.closest('[data-lego-scroll-view]').clientWidth))
+      await viewport.focus()
+      await page.keyboard.press('Shift+Tab')
+      await page.keyboard.press('Tab')
+      assert.ok(await viewport.evaluate(el => el === document.activeElement))
+      await page.keyboard.press('PageDown')
+      await page.waitForFunction(() => document.activeElement.scrollTop > 0)
+      const paging = example('paging').getByRole('region', { name: '分页记录' })
+      for (const n of [24, 36]) {
+        await paging.evaluate(el => el.scrollTo(0, el.scrollHeight))
+        await example('paging')
+          .getByText('已加载 ' + n + ' / 36 条', { exact: true })
+          .waitFor()
+      }
+      await button('回到顶部').click()
+      assert.equal(await paging.evaluate(el => el.scrollTop), 0)
+
+      const touch = await browser.newPage({ hasTouch: true, viewport: { width: 390, height: 844 } })
+      try {
+        await touch.goto(page.url())
+        const bar = touch.locator('[data-example="paging"] .os-scrollbar-vertical')
+        await bar.waitFor()
+        await touch.waitForTimeout(1700) // 超过库默认的隐藏延迟和过渡时间。
+        assert.equal(await bar.evaluate(el => getComputedStyle(el).opacity), '1')
+        assert.ok(await touch.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      } finally {
+        await touch.close()
+      }
+    }
     if (slug === 'list-view') {
       const rows = stage.getByRole('row')
       assert.equal(await rows.count(), 6)

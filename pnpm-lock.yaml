@@ -357,6 +357,9 @@ importers:
       '@lego/styles':
         specifier: workspace:^
         version: link:../styles
+      overlayscrollbars:
+        specifier: 2.15.1
+        version: 2.15.1
       react-aria-components:
         specifier: 1.22.1
         version: 1.22.1(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
@@ -6213,6 +6216,9 @@ packages:
   ora@5.4.1:
     resolution: {integrity: sha512-5b6Y85tPxZZ7QytO+BQzysW31HJku27cRIlkbAXaNx+BdcVi+LlRFmVXzeF6a7JCwJpyw5c4b+YSVImQIrBpuQ==}
     engines: {node: '>=10'}
+
+  overlayscrollbars@2.15.1:
+    resolution: {integrity: sha512-glX26JwjL+Tkzv0JNOWdW4VozP5dGXO+Wx8+TPrdTEJTSYT/8eJS8yXM+fewjU0nFq/JeCa+X+BqABNjC4YZSA==}
 
   p-cancelable@0.4.1:
     resolution: {integrity: sha512-HNa1A8LvB1kie7cERyy21VNeHb2CWJJYqyyC2o3klWFfMGlFmWv2Z7sFgZH8ZiaYL95ydToKTFVXgMV/Os0bBQ==}
@@ -15242,6 +15248,8 @@ snapshots:
       log-symbols: 4.1.0
       strip-ansi: 6.0.1
       wcwidth: 1.0.1
+
+  overlayscrollbars@2.15.1: {}
 
   p-cancelable@0.4.1: {}
 

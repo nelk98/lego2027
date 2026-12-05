@@ -6,7 +6,13 @@ export default defineConfig({
   build: {
     lib: { entry: 'src/index.ts', formats: ['es'], fileName: () => 'index.js' },
     rollupOptions: {
-      external: [/^react-aria-components($|\/)/, /^react($|\/)/, /^react-dom($|\/)/, /^@heroui\/react($|\/)/]
+      external: [
+        'overlayscrollbars',
+        /^react-aria-components($|\/)/,
+        /^react($|\/)/,
+        /^react-dom($|\/)/,
+        /^@heroui\/react($|\/)/
+      ]
     }
   }
 })

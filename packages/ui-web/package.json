@@ -23,7 +23,7 @@
     }
   },
   "scripts": {
-    "build": "node ../../scripts/require-release.mjs && vite build && tsc -p tsconfig.json && sass --no-source-map src/components.scss dist/components.css"
+    "build": "node ../../scripts/require-release.mjs && vite build && tsc -p tsconfig.json && sass --load-path=node_modules --no-source-map src/components.scss dist/components.css"
   },
   "peerDependencies": {
     "react": "^19.0.0",
@@ -32,6 +32,7 @@
   "dependencies": {
     "@lego/styles": "workspace:^",
     "@heroui/react": "3.2.8",
+    "overlayscrollbars": "2.15.1",
     "react-aria-components": "1.22.1"
   },
   "devDependencies": {

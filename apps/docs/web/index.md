@@ -31,6 +31,7 @@
 - [Badge 角标](./badge/)
 - [Separator 分隔线](./separator/)
 - [Kbd 快捷键](./kbd/)
+- [ScrollView 滚动区域](./scroll-view/)
 - [ListView 列表](./list-view/)
 - [Table 表格](./table/)
 

@@ -24,6 +24,7 @@ export default {
     badge: 'Badge 角标',
     separator: 'Separator 分隔线',
     kbd: 'Kbd 快捷键',
+    'scroll-view': 'ScrollView 滚动区域',
     'list-view': 'ListView 列表',
     table: 'Table 表格'
   },

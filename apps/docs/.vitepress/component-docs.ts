@@ -3,7 +3,11 @@ import catalog from './catalog.ts'
 
 const titles: Record<string, string> = Object.assign({}, ...Object.values(catalog))
 const pro = new Set(['action-bar', 'list-view'])
-const related: Record<string, string> = { 'action-bar': 'list-view', 'list-view': 'action-bar' }
+const related: Record<string, string> = {
+  'scroll-view': 'list-view',
+  'action-bar': 'list-view',
+  'list-view': 'action-bar'
+}
 const overrides: Record<string, string | null> = {
   dialog: 'modal',
   'confirm-dialog': 'modal',
@@ -15,6 +19,8 @@ export function menuTitle(slug: string, title: string) {
 }
 
 function reference(slug: string) {
+  if (slug === 'scroll-view')
+    return ' · [OverlayScrollbars 官方文档](https://github.com/KingSora/OverlayScrollbars#readme)'
   const target = slug in overrides ? overrides[slug] : slug
   if (!target) return ''
   const site = pro.has(slug) ? 'heroui.pro' : 'heroui.com'
