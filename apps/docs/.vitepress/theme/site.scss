@@ -222,3 +222,21 @@ html:root {
     padding: 0;
   }
 }
+
+.docs-page-scrollbars {
+  display: contents;
+}
+
+.docs-page-scrollbars > .os-scrollbar {
+  position: fixed;
+  z-index: var(--vp-z-index-nav);
+}
+
+#app .VPSidebar [data-overlayscrollbars-viewport] {
+  overscroll-behavior: contain;
+}
+
+// 窄屏菜单打开时 VitePress 锁定 body，同步锁定由 ScrollView 接管的文档视口。
+html:has(.VPSidebar.open) {
+  overflow: hidden;
+}

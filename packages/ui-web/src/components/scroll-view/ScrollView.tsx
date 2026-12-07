@@ -1,4 +1,4 @@
-import { useImperativeHandle, useLayoutEffect, useRef, type ComponentPropsWithRef } from 'react'
+import { useImperativeHandle, useLayoutEffect, useRef, type RefObject, type ComponentPropsWithRef } from 'react'
 import { OverlayScrollbars } from 'overlayscrollbars'
 
 export interface ScrollViewProps extends Omit<ComponentPropsWithRef<'div'>, 'dangerouslySetInnerHTML'> {
@@ -6,44 +6,52 @@ export interface ScrollViewProps extends Omit<ComponentPropsWithRef<'div'>, 'dan
   trigger?: 'always' | 'hover'
   /** 未指定的方向允许滚动，内容溢出时显示浮层滚动条。 */
   overflow?: { x?: 'scroll' | 'hidden'; y?: 'scroll' | 'hidden' }
+  /** 滑块距对应容器边缘的像素数，默认 4。负数按 0 处理，非有限值使用默认值。 */
+  offset?: number
   /** 距底部的像素数，默认 150。负数按 0 处理，非有限值使用默认值。 */
   lowerThreshold?: number
   /** 仅传入回调时检测。向下进入底部区间触发一次，离开后可再次触发。 */
   onScrollToLower?: () => void
 }
 
-/** className 和 style 设置外框，ref、事件和其他原生属性作用于实际滚动区。 */
-export function ScrollView({
-  ref,
-  children,
-  className,
-  style,
-  trigger = 'always',
-  overflow,
-  lowerThreshold = 150,
-  onScrollToLower,
-  onScroll,
-  ...attrs
-}: ScrollViewProps) {
-  const host = useRef<HTMLDivElement>(null)
-  const viewport = useRef<HTMLDivElement>(null)
-  const last = useRef({ top: 0, fired: false })
+/** 给已有滚动区挂载浮层滚动条。传入 document.body 时保留 window 滚动。 */
+export interface AttachedScrollViewProps extends Pick<ScrollViewProps, 'trigger' | 'overflow' | 'offset'> {
+  target: HTMLElement
+  /** 浮层滚动条的挂载位置，默认由目标元素承载。 */
+  scrollbarSlot?: HTMLElement
+}
+
+function useScrollbars(
+  host: HTMLElement | RefObject<HTMLDivElement | null>,
+  viewport: RefObject<HTMLDivElement | null> | undefined,
+  trigger: ScrollViewProps['trigger'],
+  overflow: ScrollViewProps['overflow'],
+  offset: number | undefined,
+  slot?: HTMLElement
+) {
   const x = overflow?.x ?? 'scroll'
   const y = overflow?.y ?? 'scroll'
-  const enabled = !!onScrollToLower && y === 'scroll'
-  const threshold = Number.isFinite(lowerThreshold) ? Math.max(0, lowerThreshold) : 150
-
   useLayoutEffect(() => {
-    // 固定视口节点，避免库移动 React 管理的子节点。
+    const el = 'current' in host ? host.current! : host
+    // 普通组件固定 React 视口，页面模式使用 body 以保留 window 的滚动与历史位置。
+    const viewportElement = viewport?.current ?? (el === el.ownerDocument.body ? el : undefined)
     const os = OverlayScrollbars(
-      { target: host.current!, elements: { viewport: viewport.current! } },
-      { scrollbars: { clickScroll: 'instant' } }
+      { target: el, elements: { viewport: viewportElement }, scrollbars: { slot } },
+      { scrollbars: { clickScroll: 'instant', theme: 'os-theme-dark lego-scrollbar' } }
     )
     return () => os.destroy()
-  }, [])
+  }, [host, viewport, slot])
   useLayoutEffect(() => {
-    const el = host.current!
+    const el = 'current' in host ? host.current! : host
     const os = OverlayScrollbars(el)!
+    const { scrollbarHorizontal, scrollbarVertical } = os.elements()
+    for (const { scrollbar } of [scrollbarHorizontal, scrollbarVertical]) {
+      if (offset !== undefined && Number.isFinite(offset)) {
+        scrollbar.style.setProperty('--lego-scrollbar-offset', Math.max(0, offset) + 'px')
+      } else {
+        scrollbar.style.removeProperty('--lego-scrollbar-offset')
+      }
+    }
     const media = trigger === 'hover' ? window.matchMedia?.('(hover: hover)') : undefined
     const sync = () =>
       os.options({
@@ -60,8 +68,41 @@ export function ScrollView({
       el.removeEventListener('focusin', sync)
       el.removeEventListener('focusout', sync)
     }
-  }, [trigger, x, y])
+  }, [host, viewport, slot, trigger, x, y, offset])
+}
 
+function AttachedScrollView({ target, scrollbarSlot, trigger, overflow, offset }: AttachedScrollViewProps) {
+  useScrollbars(target, undefined, trigger, overflow, offset, scrollbarSlot)
+  return null
+}
+
+/** className 和 style 设置外框，ref、事件和其他原生属性作用于实际滚动区。 */
+export function ScrollView(props: ScrollViewProps | AttachedScrollViewProps) {
+  return 'target' in props ? <AttachedScrollView {...props} /> : <ContentScrollView {...props} />
+}
+
+/** className 和 style 设置外框，ref、事件和其他原生属性作用于实际滚动区。 */
+function ContentScrollView({
+  ref,
+  children,
+  className,
+  style,
+  trigger = 'always',
+  overflow,
+  offset,
+  lowerThreshold = 150,
+  onScrollToLower,
+  onScroll,
+  ...attrs
+}: ScrollViewProps) {
+  const host = useRef<HTMLDivElement>(null)
+  const viewport = useRef<HTMLDivElement>(null)
+  const last = useRef({ top: 0, fired: false })
+  const y = overflow?.y ?? 'scroll'
+  const enabled = !!onScrollToLower && y === 'scroll'
+  const threshold = Number.isFinite(lowerThreshold) ? Math.max(0, lowerThreshold) : 150
+
+  useScrollbars(host, viewport, trigger, overflow, offset)
   useLayoutEffect(() => {
     if (enabled) last.current = { top: viewport.current!.scrollTop, fired: false }
   }, [enabled])

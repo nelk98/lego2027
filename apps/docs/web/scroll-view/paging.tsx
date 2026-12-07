@@ -11,6 +11,7 @@ export default function Paging() {
         style={{ height: 180 }}
         aria-label="分页记录"
         trigger="hover"
+        offset={10}
         lowerThreshold={40}
         onScrollToLower={count < 36 ? () => setCount(n => Math.min(36, n + 12)) : undefined}
       >

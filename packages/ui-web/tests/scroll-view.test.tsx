@@ -82,3 +82,23 @@ it('关闭纵向滚动时停用分页，负阈值仅在底部触发，更新阈�
   go(150)
   expect(lower).toHaveBeenCalledTimes(2)
 })
+
+it('挂载到已有容器时使用组件主题，切换目标后释放原容器', () => {
+  const first = document.createElement('section')
+  const second = document.createElement('section')
+  document.body.append(first, second)
+  try {
+    const { rerender, unmount } = render(<ScrollView target={first} />)
+    expect(OverlayScrollbars(first)?.elements().scrollbarVertical.scrollbar.classList.contains('lego-scrollbar')).toBe(
+      true
+    )
+    rerender(<ScrollView target={second} overflow={{ x: 'hidden' }} />)
+    expect(OverlayScrollbars(first)).toBeUndefined()
+    expect(OverlayScrollbars(second)?.options().overflow.x).toBe('hidden')
+    unmount()
+    expect(OverlayScrollbars(second)).toBeUndefined()
+  } finally {
+    first.remove()
+    second.remove()
+  }
+})

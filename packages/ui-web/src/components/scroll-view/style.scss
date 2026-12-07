@@ -4,14 +4,16 @@
   min-width: 0;
   min-height: 0;
 
-  > .os-scrollbar {
-    --os-handle-bg: color-mix(in srgb, var(--muted) 60%, transparent);
-    --os-handle-bg-hover: var(--muted);
-    --os-handle-bg-active: var(--foreground);
-  }
-
   [data-overlayscrollbars-viewport]:focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: -2px;
   }
+}
+
+.os-scrollbar.lego-scrollbar {
+  --os-padding-perpendicular: var(--lego-scrollbar-offset, 4px);
+  --os-size: calc(8px + 2 * var(--os-padding-perpendicular));
+  --os-handle-bg: color-mix(in srgb, var(--muted) 60%, transparent);
+  --os-handle-bg-hover: var(--muted);
+  --os-handle-bg-active: var(--foreground);
 }

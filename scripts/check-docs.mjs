@@ -222,27 +222,36 @@ try {
     } else await stage.getByText('卡片').click()
     await stage.getByText('card', { exact: true }).waitFor()
   }
+  const previousViewport = page.viewportSize()
+  await page.setViewportSize({ width: 1784, height: 925 })
   await go('dialog')
   await page.locator('.VPSwitchAppearance:visible').first().click()
   await page.locator('html.dark').waitFor()
+  // 正文滚动条覆盖内容，弹窗锁定与解锁页面时目录都应保持原位。
+  const outlineLeft = () => page.locator('.VPDocAsideOutline').evaluate(el => el.getBoundingClientRect().left)
+  await page.locator('.docs-page-scrollbars > .lego-scrollbar.os-scrollbar-vertical').waitFor()
+  const scrollbarWidth = () => page.evaluate(() => innerWidth - document.documentElement.getBoundingClientRect().width)
+  assert.equal(await scrollbarWidth(), 0)
+  const initialOutlineLeft = await outlineLeft()
   await button('打开预览').click()
   await page.getByRole('dialog').waitFor()
+  assert.equal(await scrollbarWidth(), 0)
+  assert.equal(await outlineLeft(), initialOutlineLeft)
   // 背景可能被设为 inert，仅检查鼠标命中无法发现仍绘制在遮罩上方的导航。
   assert.equal(await page.locator('#app').evaluate(el => getComputedStyle(el).isolation), 'isolate')
   assert.ok(
     await page.locator('.modal__backdrop').evaluate(el => {
       const rect = el.getBoundingClientRect()
       return (
-        !el.closest('#app') &&
-        rect.top <= 0 &&
-        rect.left <= 0 &&
-        rect.right >= document.documentElement.clientWidth &&
-        rect.bottom >= innerHeight
+        !el.closest('#app') && rect.top <= 0 && rect.left <= 0 && rect.right >= innerWidth && rect.bottom >= innerHeight
       )
     })
   )
   await page.keyboard.press('Escape')
   await page.getByRole('dialog').waitFor({ state: 'hidden' })
+  assert.equal(await scrollbarWidth(), 0)
+  assert.equal(await outlineLeft(), initialOutlineLeft)
+  await page.setViewportSize(previousViewport)
   await go('confirm-dialog')
   await button('增加一次').click()
   await button('确定').click()
@@ -302,6 +311,20 @@ try {
     if (slug === 'scroll-view') {
       const viewport = stage.getByRole('region', { name: '阅读目录' })
       assert.ok(await viewport.evaluate(el => el.clientWidth === el.closest('[data-lego-scroll-view]').clientWidth))
+      for (const [name, offset] of [
+        ['demo', 4],
+        ['paging', 10]
+      ]) {
+        const handle = example(name).locator('.lego-scrollbar.os-scrollbar-vertical .os-scrollbar-handle').first()
+        const dimensions = await handle.evaluate(el => {
+          const rect = el.getBoundingClientRect()
+          return {
+            width: rect.width,
+            offset: el.closest('[data-lego-scroll-view]').getBoundingClientRect().right - rect.right
+          }
+        })
+        assert.deepEqual(dimensions, { width: 8, offset })
+      }
       await viewport.focus()
       await page.keyboard.press('Shift+Tab')
       await page.keyboard.press('Tab')
