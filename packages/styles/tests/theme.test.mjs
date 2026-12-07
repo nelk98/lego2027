@@ -45,6 +45,11 @@ for (const mode of ['light', 'dark']) {
     test(mode + ' ' + accent + ' cross-platform colors and semantic contrast', () => {
       const tokens = variables(['lego-theme', 'lego-' + mode, 'lego-' + accent])
       assert.deepEqual(getNativeTheme({ mode, accent }), {
+        success: variables(['lego-theme', 'lego-' + mode, 'lego-green'])['accent-ink'],
+        warning: variables(['lego-theme', 'lego-' + mode, 'lego-amber'])['accent-ink'],
+        danger: variables(['lego-theme', 'lego-' + mode, 'lego-red'])['accent-ink'],
+        dangerFill: variables(['lego-theme', 'lego-' + mode, 'lego-red']).accent,
+        onDanger: variables(['lego-theme', 'lego-' + mode, 'lego-red'])['on-accent'],
         background: tokens.bg,
         surface: tokens.surface,
         text: tokens.text,
