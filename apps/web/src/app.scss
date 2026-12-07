@@ -1,0 +1,126 @@
+html,
+body,
+#app,
+#app > main {
+  height: 100%;
+}
+
+html,
+body {
+  margin: 0;
+  overflow: clip;
+}
+
+.studio-mark {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--foreground);
+  color: var(--background);
+  font-weight: 800;
+  font-style: italic;
+}
+.studio-title,
+.studio-detail h2 {
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+.studio-title {
+  padding: 18px 24px;
+}
+.studio-group h2,
+.studio-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 0 24px;
+}
+.studio-group h2 {
+  min-height: 35px;
+  background: var(--background);
+  font-size: 13px;
+  font-weight: 600;
+}
+.studio-group small,
+.studio-row code,
+.studio-detail p {
+  color: var(--muted);
+  font-size: 12px;
+}
+.studio-row {
+  min-height: 43px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+  text-decoration: none;
+  color: var(--foreground);
+  font-size: 13px;
+}
+.studio-row strong {
+  font-weight: 500;
+}
+.studio-row:hover,
+.studio-row:focus-visible {
+  background: var(--default);
+}
+.studio-group i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--muted);
+  border-radius: 50%;
+  flex: none;
+}
+.studio-group [data-state='0'] {
+  background: linear-gradient(90deg, var(--warning) 50%, transparent 50%);
+  border-color: var(--warning);
+}
+.studio-group [data-state='2'] {
+  background: var(--success);
+  border-color: var(--success);
+}
+.studio-detail {
+  padding: 24px;
+  display: grid;
+  gap: 12px;
+}
+.studio-detail a {
+  color: var(--accent);
+}
+.studio-row strong {
+  flex: 1;
+}
+.studio-tag {
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.studio-date {
+  color: var(--muted);
+  font:
+    11px ui-monospace,
+    monospace;
+}
+.studio-avatar {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 10px;
+  background: var(--default);
+  color: var(--foreground);
+}
+@media (max-width: 599px) {
+  .studio-tag,
+  .studio-date {
+    display: none;
+  }
+  .studio-row,
+  .studio-group h2 {
+    padding-inline: 14px;
+  }
+}

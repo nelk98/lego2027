@@ -28,7 +28,7 @@
 - `@lego/shared` 提供纯 TS 工具。`@lego/shared/mobile-controls` 统一前台面板、选择控件的公共属性，children 的类型由当前渲染器提供。
 - `@lego/core/theme` 提供主题模型、校验及偏好逻辑。`@lego/core/pagination` 提供分页计算。`@lego/schema-form` 提供独立于渲染器的字段和校验契约。
 - `@lego/platform/web` 与 `@lego/platform/taro` 适配同步文本存储。原生宿主将 AsyncStorage 传入 core 的 `createAsyncThemePreferences`，即可按用户选择的先后顺序保存主题。
-- [@lego/styles](packages/styles/README.md) 保留旧库全部 16 个主题色及其浅深两种模式。Web 与 Taro 使用 CSS 变量，原生端通过 `@lego/styles/native` 取得对应的十六进制色值。不同应用各自保存用户选择。
+- [@lego/styles](packages/styles/README.md) 保留旧库全部 16 个主题色及其浅深两种模式。Web 与 Taro 使用 CSS 变量，原生端通过 `@lego/styles/native` 取得对应的十六进制色值。
 - 三个 UI 包均按 `src/components/<组件名>/` 组织 TSX 与专属样式。后台优先使用官方 HeroUI，Lego 负责常用组合的 props、事件和上下文。Taro 与 React Native 可共用组件契约，分别实现平台原生交互。
 
 ## 仓内源码和对外发布
@@ -38,7 +38,7 @@
 - `pnpm build:web`、`pnpm build:h5`、`pnpm build:weapp` 和 `pnpm build:native` 生成各应用自己的 `.cache`。原生命令导出两端的 Metro bundle，不生成 IPA、APK 或 AAB。
 - 在干净工作区运行 `pnpm check:source` 可检查所有源码入口和意外生成的 `dist`。
 - 仅根目录 `pnpm build` 生成发布产物。随后运行 `pnpm check:pack` 验证 tarball 的所有入口，`pnpm test:consumers` 会创建临时外部工作区，安装真实 tarball 并编译 Web、Taro 两端与原生两端。以上命令不会发布到 registry。
-- 编译 Web、H5 后，运行 `pnpm exec playwright-core install chromium`、`pnpm test:browser` 可验证主题和后台控件交互。使用系统 Chrome 时可设 `LEGO_BROWSER_CHANNEL=chrome`。在外部消费验收中设置 `LEGO_TEST_BROWSER=1` 可对外部安装包执行相同检查。
+- 编译 Web、H5 后，运行 `pnpm exec playwright-core install chromium`、`pnpm test:browser` 可验证两个应用的首页挂载。使用系统 Chrome 时可设 `LEGO_BROWSER_CHANNEL=chrome`。在外部消费验收中设置 `LEGO_TEST_BROWSER=1` 可对外部安装包执行相同检查。
 
 ## 代码风格
 

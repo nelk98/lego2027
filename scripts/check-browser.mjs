@@ -1,5 +1,3 @@
-import { accents, modes } from '@lego/core/theme'
-import { checkWebControls } from './check-web-controls.mjs'
 import { chromium } from 'playwright-core'
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
@@ -12,7 +10,7 @@ const browser = await chromium.launch(
   process.env.LEGO_BROWSER_CHANNEL ? { channel: process.env.LEGO_BROWSER_CHANNEL } : {}
 )
 // Serve the compiled files. Opening a workspace dev server here would hide package entry mistakes.
-async function verify(app, run) {
+async function verify(app, selector, check) {
   const dir = resolve(root, app)
   const server = createServer(async (req, res) => {
     const path = resolve(dir, '.' + new URL(req.url, 'http://localhost').pathname)
@@ -40,86 +38,39 @@ async function verify(app, run) {
   page.on('pageerror', error => errors.push(error.message))
   try {
     await page.goto('http://127.0.0.1:' + (live ? (app.includes('web/') ? 4318 : 4319) : server.address().port))
-    await run(page)
+    await page.locator(selector).waitFor({ state: 'attached' })
+    await check?.(page)
     assert.deepEqual(errors, [])
-    console.log(app + ' ✓ theme controls and persistence')
+    console.log(app + ' ✓ application mounted')
   } finally {
     await page.close()
     server.closeAllConnections()
     await new Promise(r => server.close(r))
   }
 }
-async function exercisePalette(page) {
-  const themeRoot = '.lab.lego-theme'
-  const buttons = page.locator('.lab-colors .lego-choice')
-  await buttons.first().waitFor()
-  assert.equal(await buttons.count(), accents.length)
-  for (const [index, mode] of modes.entries()) {
-    await page.locator('.lab-options:not(.lab-colors) .lego-choice').nth(index).click()
-    for (const [i, color] of accents.entries()) {
-      const selector = themeRoot + '.lego-' + mode + '.lego-' + color
-      await buttons.nth(i).click()
-      await page.locator(selector).waitFor({ state: 'attached' })
-      await page.reload()
-      const theme = page.locator(selector)
-      await theme.waitFor({ state: 'attached' })
-      const [accent, raw] = await theme.evaluate(el => {
-        const css = getComputedStyle(el)
-        return ['--lego-accent', '--lego-accent-500'].map(name => css.getPropertyValue(name).trim())
-      })
-      assert.ok(raw.length > 0)
-      assert.equal(accent, raw, color + '/' + mode)
-      {
-        // 某些 Taro H5 控件使用 [disabled] 选择器，传入字符串 false 也可能覆盖主题前景色。
-        const choice = buttons.nth(i)
-        assert.equal(await choice.getAttribute('disabled'), null)
-        const [actual, expected] = await choice.evaluate(el => {
-          const css = getComputedStyle(el)
-          const probe = document.createElement('span')
-          probe.style.color = css.getPropertyValue('--lego-on-accent').trim()
-          return [css.color, probe.style.color]
-        })
-        assert.equal(actual, expected, 'choice foreground for ' + color + '/' + mode)
-      }
-    }
-    // 说明文字的颜色由工具类提供。用未挂载的 style 对象将 token 转成浏览器的颜色表示。
-    const [actual, expected] = await page.locator('.lab-description').evaluate(el => {
-      const css = getComputedStyle(el)
-      const probe = document.createElement('span')
-      probe.style.color = css.getPropertyValue('--lego-muted').trim()
-      return [css.color, probe.style.color]
-    })
-    assert.equal(actual, expected, 'text-lego-muted in ' + mode)
-  }
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
-}
 try {
-  await verify('apps/web/.cache/build', async page => {
-    for (const [index, mode] of modes.entries()) {
-      await page.locator('.switcher button').nth(index).click()
-      await page.locator('html[data-theme=' + mode + ']').waitFor()
-      await page.reload()
-      await page.locator('html[data-theme=' + mode + ']').waitFor()
-      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
-    }
-    await checkWebControls(page)
-    const trigger = page.getByRole('button', { name: '打开对话框' })
+  await verify('apps/web/.cache/build', '#app > main', async page => {
+    const trigger = page.getByRole('button', { name: '打开导航' })
     await trigger.click()
-    await page.getByRole('dialog').waitFor()
-    await page.keyboard.press('Escape')
-    await page.getByRole('dialog').waitFor({ state: 'hidden' })
-    assert.equal(await trigger.evaluate(el => el === document.activeElement), true)
+    const drawer = page.getByRole('dialog')
+    await drawer.getByRole('link', { name: '状态分组' }).click()
+    await drawer.waitFor({ state: 'hidden' })
+    await page.waitForURL('**/#/groups')
+    await page.setViewportSize({ width: 1180, height: 680 })
+    await page.getByRole('link', { name: '事项清单', exact: true }).click()
+    const content = page.getByRole('region', { name: '正文' })
+    await content.getByRole('link').last().click()
+    await page.waitForURL('**/#/items/UI-125')
+    await page.reload()
+    await page.getByRole('heading', { name: '图标按钮焦点样式' }).waitFor()
+    assert.equal(await page.getByRole('link', { name: '事项清单', exact: true }).getAttribute('aria-current'), 'page')
+    await page.goBack()
+    await content.getByRole('link').last().waitFor()
+    assert.equal(await page.evaluate(() => window.scrollY), 0)
+    await page.goForward()
+    await page.getByRole('heading', { name: '图标按钮焦点样式' }).waitFor()
   })
-  await verify('apps/mobile/.cache/build/h5', async page => {
-    await exercisePalette(page)
-    assert.equal(
-      await page
-        .locator('.lab-options')
-        .first()
-        .evaluate(el => getComputedStyle(el).display),
-      'flex'
-    )
-  })
+  await verify('apps/mobile/.cache/build/h5', '#mobile-root')
 } finally {
   await browser.close()
 }

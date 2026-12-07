@@ -309,6 +309,12 @@ try {
       )
     }
     assert.ok(await api.evaluate(el => el.scrollWidth <= el.clientWidth + 1), slug + ' 参数表溢出')
+    if (slug === 'app-layout') {
+      const trigger = stage.getByRole('button', { name: '打开导航' })
+      if (await trigger.isVisible()) await trigger.click()
+      await page.getByRole('link', { name: '归档', exact: true }).click()
+      await stage.getByRole('heading', { name: '已归档事项' }).waitFor()
+    }
     if (slug === 'scroll-view') {
       const viewport = stage.getByRole('region', { name: '阅读目录' })
       assert.ok(await viewport.evaluate(el => el.clientWidth === el.closest('[data-lego-scroll-view]').clientWidth))

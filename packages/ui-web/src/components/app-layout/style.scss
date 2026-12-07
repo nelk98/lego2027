@@ -1,0 +1,123 @@
+.lego-app-layout {
+  container-type: inline-size;
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  color: var(--foreground);
+  background: var(--background);
+  font-size: 14px;
+}
+.lego-layout-sidebar,
+.lego-layout-drawer,
+.lego-layout-workspace {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.lego-layout-sidebar {
+  flex: 0 0 224px;
+  padding: 0 12px;
+}
+.lego-layout-workspace {
+  flex: 1;
+  min-width: 0;
+  padding: 0 8px 8px 0;
+}
+.lego-layout-brand,
+.lego-layout-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+.lego-layout-brand {
+  min-height: 52px;
+  padding: 0 10px;
+  font-weight: 650;
+}
+.lego-layout-header {
+  height: 44px;
+  padding: 0 12px;
+}
+.lego-layout-location {
+  flex: 1;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.lego-layout-menu,
+.lego-layout-content {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+.lego-layout-toolbar {
+  flex: none;
+  border-bottom: 1px solid var(--border);
+}
+.lego-layout-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow: clip;
+}
+.lego-layout-footer {
+  padding: 14px 10px;
+  border-top: 1px solid var(--border);
+}
+.lego-layout-group {
+  margin: 18px 10px 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.lego-layout-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  padding: 4px 10px;
+  color: var(--foreground);
+  text-decoration: none;
+  border-radius: 6px;
+  font-size: 13px;
+  &:hover {
+    background: var(--default);
+  }
+  &[aria-current='page'] {
+    background: color-mix(in srgb, var(--foreground) 8%, var(--background));
+    font-weight: 600;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+}
+.lego-layout-trigger {
+  display: none;
+}
+.lego-layout-drawer {
+  height: 100%;
+  padding: 12px;
+  width: min(280px, 88vw);
+  background: var(--background);
+}
+@container (max-width: 719px) {
+  .lego-layout-sidebar {
+    display: none;
+  }
+  .lego-layout-trigger {
+    display: inline-grid;
+    place-items: center;
+    min-width: 32px;
+    min-height: 32px;
+    border-radius: 6px;
+  }
+  .lego-layout-workspace {
+    padding-left: 8px;
+  }
+}

@@ -28,6 +28,7 @@ const nativeRelated: Record<string, string> = {
 const titles: Record<string, string> = Object.assign({}, ...Object.values(catalog))
 const pro = new Set(['action-bar', 'list-view'])
 const related: Record<string, string> = {
+  'app-layout': 'scroll-view',
   'scroll-view': 'list-view',
   'action-bar': 'list-view',
   'list-view': 'action-bar'
@@ -44,6 +45,8 @@ export function menuTitle(slug: string, title: string, platform: 'web' | 'native
 }
 
 function reference(slug: string) {
+  if (slug === 'app-layout')
+    return ' · [React Router 布局路由](https://reactrouter.com/start/declarative/routing#layout-routes) · [HeroUI Drawer](https://heroui.com/docs/react/components/drawer)'
   if (slug === 'scroll-view')
     return ' · [OverlayScrollbars 官方文档](https://github.com/KingSora/OverlayScrollbars#readme)'
   const target = slug in overrides ? overrides[slug] : slug

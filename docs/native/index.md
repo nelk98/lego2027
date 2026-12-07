@@ -2,7 +2,7 @@
 
 业务代码从 `@lego/ui-native` 导入组件与对应的 Props 类型。下列基础组件直接组合 `heroui-native@1.0.11` 的公开组件及其子组件，Lego 将常用布局、受控状态和事件封装为 props。精选 Pro 中的 Badge、ProgressBar 和 NumberStepper 由 Lego 根据固定镜像中的设计与交互自行实现。[Pro 参考源码](https://github.com/nelk98/hero-ui-native/tree/a330c321e59c6caba7238f5277afc0e31948cc92/packages/ui-native-pro/src/components)
 
-在仓库根目录运行 `pnpm dev:docs`，打开「原生组件」。每页的手机预览通过 Expo、React Native Web 和 Uniwind 运行同一份 TSX 示例，点击「代码」可查看源码。运行 `pnpm -C apps/native ios` 或 `pnpm -C apps/native android`，进入调试应用的「原生组件目录」，可在设备上核对系统键盘、读屏、手势与模糊效果。宿主的 Metro、样式和 Provider 配置见[移动端接入](../mobile#ios-与-android)。
+在仓库根目录运行 `pnpm dev:docs`，打开「原生组件」。每页的手机预览通过 Expo、React Native Web 和 Uniwind 运行同一份 TSX 示例，点击「代码」可查看源码。系统键盘、读屏、手势与模糊效果需在模拟器或设备上核对。宿主的 Metro、样式和 Provider 配置见[移动端接入](../mobile#ios-与-android)。
 
 ## 内容与布局
 

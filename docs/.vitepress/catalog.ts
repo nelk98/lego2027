@@ -17,6 +17,7 @@ export default {
     'field-error': 'FieldError 校验提示'
   },
   布局与展示: {
+    'app-layout': 'AppLayout 工作区布局',
     surface: 'Surface 表面层',
     card: 'Card 卡片',
     avatar: 'Avatar 头像',
