@@ -5,7 +5,7 @@ const env = { ...process.env, LEGO_RELEASE: '1' }
 for (const args of [
   ['-r', '--filter', './packages/*', 'run', 'build'],
   ['-C', 'apps/web', 'build'],
-  ['-C', 'apps/docs', 'build'],
+  ['-C', 'docs', 'build'],
   ['-C', 'apps/mobile', 'build:h5'],
   ['-C', 'apps/mobile', 'build:weapp'],
   ['-C', 'apps/native', 'bundle:release']

@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { checkReactResolution } from './check-react-resolution.mjs'
 
 // CI runs this after standalone builds and before the full release build.
+assert.ok(!existsSync('docs/dist'), 'Unexpected distribution directory in docs')
 for (const group of ['apps', 'packages']) {
   for (const entry of readdirSync(group, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue

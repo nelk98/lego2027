@@ -28,9 +28,7 @@ try {
   }
   cpSync(join(root, 'apps'), join(dir, 'apps'), {
     recursive: true,
-    filter: path =>
-      path !== join(root, 'apps', 'docs') &&
-      !/(?:^|\/)(?:node_modules|dist(?:[-/].*)?|\.swc|\.temp|\.cache|\.expo)$/.test(path)
+    filter: path => !/(?:^|\/)(?:node_modules|dist(?:[-/].*)?|\.swc|\.temp|\.cache|\.expo)$/.test(path)
   })
   cpSync(join(root, 'tsconfig.base.json'), join(dir, 'tsconfig.base.json'))
   for (const app of ['web', 'mobile', 'native']) {
@@ -40,14 +38,14 @@ try {
       for (const name of Object.keys(pkg[section] ?? {})) if (name in overrides) pkg[section][name] = overrides[name]
     if (app === 'web') {
       // 独立项目同时编译文档示例，图标只用于示例。
-      const docs = JSON.parse(readFileSync(join(root, 'apps/docs/package.json'), 'utf8'))
+      const docs = JSON.parse(readFileSync(join(root, 'docs/package.json'), 'utf8'))
       pkg.devDependencies['@gravity-ui/icons'] = docs.devDependencies['@gravity-ui/icons']
     }
     write(path, pkg)
   }
   // 在独立消费端编译并打包文档示例，校验发布包的类型和运行时导出。
   const webSrc = join(dir, 'apps/web/src')
-  cpSync(join(root, 'apps/docs/web'), join(webSrc, 'examples'), { recursive: true })
+  cpSync(join(root, 'docs/web'), join(webSrc, 'examples'), { recursive: true })
   const entry = join(webSrc, 'main.tsx')
   writeFileSync(
     entry,
@@ -60,7 +58,10 @@ try {
     packageManager: original.packageManager,
     pnpm: { overrides }
   })
-  const settings = readFileSync(join(root, 'pnpm-workspace.yaml'), 'utf8').replace(/^\s*- 'packages\/\*'\n/m, '')
+  const settings = readFileSync(join(root, 'pnpm-workspace.yaml'), 'utf8').replace(
+    /^  - '(?:packages\/\*|docs)'\n/gm,
+    ''
+  )
   writeFileSync(join(dir, 'pnpm-workspace.yaml'), settings)
   run(['install', '--no-frozen-lockfile', '--prefer-offline'])
   checkReactResolution(dir)

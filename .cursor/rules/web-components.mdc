@@ -1,6 +1,6 @@
 ---
 description: Web 与 Electron 使用 HeroUI React 的组件约定
-globs: "packages/{ui-web,styles}/**,apps/{docs,web}/**"
+globs: "packages/{ui-web,styles}/**,apps/web/**,docs/**"
 alwaysApply: false
 ---
 

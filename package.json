@@ -25,9 +25,9 @@
     "dev:native": "pnpm -C apps/native dev",
     "build:native": "pnpm -C apps/native bundle",
     "check:source": "node scripts/check-source-workspace.mjs",
-    "dev:docs": "pnpm -C apps/docs dev",
-    "build:docs": "pnpm -C apps/docs build",
-    "preview:docs": "pnpm -C apps/docs preview",
+    "dev:docs": "pnpm -C docs dev",
+    "build:docs": "pnpm -C docs build",
+    "preview:docs": "pnpm -C docs preview",
     "test:docs": "node scripts/check-docs.mjs"
   },
   "devDependencies": {

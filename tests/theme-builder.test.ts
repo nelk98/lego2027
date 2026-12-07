@@ -7,7 +7,7 @@ import {
   readTheme,
   shareUrl,
   toHex
-} from '../apps/docs/.vitepress/theme/builder/theme.ts'
+} from '../docs/.vitepress/theme/builder/theme.ts'
 it('默认使用内置主题，HEX 与 OKLCH 可以往返', () => {
   expect(buildTheme(defaults).css).toBe('')
   expect(fromHex('red;')).toBeUndefined()

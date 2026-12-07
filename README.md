@@ -48,6 +48,6 @@
 
 运行 `pnpm dev:docs`，访问 <http://127.0.0.1:4320/>。本机嵌入 H5 前先运行 `pnpm dev:h5`。部署时可设置 `LEGO_DOCS_H5_URL` 为允许嵌入的 H5 地址，`LEGO_DOCS_BASE` 为站点子路径（如 `/lego/`）。
 
-`pnpm build:docs` 直接编译仓内源码，输出到 `apps/docs/.cache/site`。运行 `pnpm preview:docs` 浏览静态文件，`pnpm test:docs` 验证默认根路径下的组件交互。使用系统 Chrome 时设置 `LEGO_BROWSER_CHANNEL=chrome`。整仓 `pnpm build` 将静态站点输出到 `apps/docs/dist`。文档应用不发布到包源。
+`pnpm build:docs` 直接编译仓内源码，输出到 `docs/.cache/site`。运行 `pnpm preview:docs` 浏览静态文件，`pnpm test:docs` 验证默认根路径下的组件交互。使用系统 Chrome 时设置 `LEGO_BROWSER_CHANNEL=chrome`。整仓 `pnpm build` 将静态站点输出到 `docs/dist`。文档应用不发布到包源。
 
-新增 Web 示例时，在 `apps/docs/web/<组件名>/` 同时维护 `index.md` 和默认导出 React 组件的 `demo.tsx`。参考 [Button](apps/docs/web/button/index.md) 绑定预览和源码，在 `.vitepress/config.mts` 添加侧栏链接。Vue 仅用于文档站的主题和示例挂载。
+新增 Web 示例时，在 `docs/web/<组件名>/` 同时维护 `index.md` 和默认导出 React 组件的 `demo.tsx`。参考 [Button](docs/web/button/index.md) 绑定预览和源码，在 `.vitepress/config.mts` 添加侧栏链接。Vue 仅用于文档站的主题和示例挂载。

@@ -1,6 +1,6 @@
-import { controls as playgrounds } from '../apps/docs/.vitepress/controls.ts'
+import { controls as playgrounds } from '../docs/.vitepress/controls.ts'
 import { readdirSync } from 'node:fs'
-import catalog from '../apps/docs/.vitepress/catalog.ts'
+import catalog from '../docs/.vitepress/catalog.ts'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
@@ -13,7 +13,7 @@ try {
   if (!origin) {
     server = await preview({
       configFile: false,
-      build: { outDir: 'apps/docs/.cache/site' },
+      build: { outDir: 'docs/.cache/site' },
       preview: { host: '127.0.0.1', port: 0 }
     })
     origin = server.resolvedUrls.local[0]
@@ -274,7 +274,7 @@ try {
     await example().locator('pre').filter({ hasText: '@lego/ui-web' }).first().waitFor({ state: 'attached' })
     const name = Object.assign({}, ...Object.values(catalog))[slug].split(' ')[0]
     assert.equal(await example().locator('.demo-controls').count(), playgrounds[name] ? 1 : 0, slug)
-    const examples = readdirSync(new URL('../apps/docs/web/' + slug + '/', import.meta.url)).filter(file =>
+    const examples = readdirSync(new URL('../docs/web/' + slug + '/', import.meta.url)).filter(file =>
       file.endsWith('.tsx')
     )
     assert.ok(examples.includes('demo.tsx'), slug)
