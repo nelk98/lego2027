@@ -1,39 +1,20 @@
-import { DisclosureContent } from '../accordion/DisclosureContent.tsx'
-import { StyleSheet, View } from 'react-native'
+import { SubMenu as Hero } from 'heroui-native/sub-menu'
+import { Typography } from 'heroui-native/text'
 import { MenuRows, type MenuProps } from '../menu/Menu.tsx'
-import { useNativeColors } from '../native-theme-provider/NativeThemeProvider.tsx'
-import { Chevron, Row, useValue } from '../popover/controls.tsx'
+
 export type SubMenuProps = Omit<MenuProps, 'width' | 'placement' | 'contentContainerStyle'>
 
-/** 在父菜单内展开子项，可嵌套使用。 */
-export function SubMenu({
-  label,
-  items,
-  children,
-  disabled,
-  open,
-  defaultOpen = false,
-  onOpenChange,
-  onAction
-}: SubMenuProps) {
-  const c = useNativeColors()
-  const [visible, setVisible] = useValue(open, defaultOpen, onOpenChange)
+export function SubMenu({ label, items, children, disabled, open, defaultOpen, onOpenChange, onAction }: SubMenuProps) {
   return (
-    <View style={visible && [styles.open, { backgroundColor: c.overlay, boxShadow: c.overlayShadow }]}>
-      <Row
-        label={label}
-        role="menuitem"
-        state={{ expanded: visible, disabled }}
-        prefix={<Chevron direction={visible ? 'down' : 'right'} color={c.muted} />}
-        onPress={() => setVisible(!visible)}
-      />
-      <DisclosureContent open={visible}>
-        <View accessibilityRole="menu" style={styles.items}>
-          <MenuRows nested items={items} onAction={onAction} />
-          {children}
-        </View>
-      </DisclosureContent>
-    </View>
+    <Hero isOpen={open} isDefaultOpen={defaultOpen} isDisabled={disabled} onOpenChange={onOpenChange}>
+      <Hero.Trigger textValue={label} isDisabled={disabled}>
+        <Hero.TriggerIndicator />
+        <Typography>{label}</Typography>
+      </Hero.Trigger>
+      <Hero.Content>
+        <MenuRows items={items} onAction={onAction} />
+        <>{children}</>
+      </Hero.Content>
+    </Hero>
   )
 }
-const styles = StyleSheet.create({ open: { borderRadius: 24 }, items: { paddingHorizontal: 6, paddingBottom: 12 } })

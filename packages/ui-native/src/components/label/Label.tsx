@@ -1,19 +1,13 @@
-import { StyleSheet, Text, type TextProps } from 'react-native'
-import { useNativeColors } from '../native-theme-provider/NativeThemeProvider.tsx'
+import { Label as NativeLabel } from 'heroui-native/label'
+import type { TextProps } from 'react-native'
 
 export interface LabelProps extends TextProps {
   required?: boolean
 }
-export function Label({ children, required, style, ...props }: LabelProps) {
-  const colors = useNativeColors()
+export function Label({ children, required, onPress, onLongPress, ...props }: LabelProps) {
   return (
-    <Text {...props} style={[styles.label, { color: colors.text }, style]}>
-      {children}
-      {required && <Text style={[styles.asterisk, { color: colors.danger }]}> *</Text>}
-    </Text>
+    <NativeLabel isRequired={required} onPress={onPress} onLongPress={onLongPress}>
+      <NativeLabel.Text {...props}>{children}</NativeLabel.Text>
+    </NativeLabel>
   )
 }
-const styles = StyleSheet.create({
-  label: { fontSize: 16, lineHeight: 24, fontWeight: '500' },
-  asterisk: { fontSize: 18, lineHeight: 24 }
-})

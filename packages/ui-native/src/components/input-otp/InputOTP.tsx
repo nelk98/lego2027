@@ -1,9 +1,7 @@
-import { useReducedMotion } from '../../motion/useReducedMotion.ts'
-import { OTPSlotContent } from './OTPSlotContent.tsx'
-import { Fragment, useState } from 'react'
-import { TextInput, View, StyleSheet, type TextInputProps } from 'react-native'
+import { Fragment } from 'react'
+import { InputOTP as NativeOTP } from 'heroui-native/input-otp'
+import { StyleSheet, type TextInputProps } from 'react-native'
 import { useFieldValue } from '../text-field/useFieldValue.ts'
-import { useNativeColors } from '../native-theme-provider/NativeThemeProvider.tsx'
 
 export interface InputOTPProps extends Omit<TextInputProps, 'children' | 'multiline'> {
   disabled?: boolean
@@ -19,118 +17,92 @@ export interface InputOTPProps extends Omit<TextInputProps, 'children' | 'multil
 export function InputOTP({
   value,
   defaultValue = '',
-  maxLength = 6,
-  pattern,
-  groupSize = 0,
-  pasteTransformer,
-  onComplete,
   onChangeText,
+  maxLength = 6,
+  groupSize = 0,
   disabled = false,
   editable = true,
   invalid,
-  style,
-  onFocus,
-  onBlur,
+  pattern,
+  pasteTransformer,
+  onComplete,
   secureTextEntry,
   placeholder,
+  placeholderTextColor,
+  style,
+  inputMode = 'numeric',
+  onFocus,
+  onBlur,
+  accessibilityState,
   ...props
 }: InputOTPProps) {
-  const reduced = useReducedMotion()
-  const colors = useNativeColors()
-  const [code, change] = useFieldValue(value, defaultValue, onChangeText)
-  const [focused, setFocused] = useState(false)
   const length = Number.isFinite(maxLength) ? Math.max(1, Math.floor(maxLength)) : 6
-  function edit(text: string) {
-    if (disabled || !editable) return
-    const pasted = text.length > code.length + 1
-    // 短信可能包含整句文字；也兼容分组数字或字母验证码。
-    let candidate = text
-    if (pasted) {
-      const digits = text.match(new RegExp('(?:^|[^0-9])([0-9]{' + length + '})(?![0-9])'))
-      candidate = pasteTransformer ? pasteTransformer(text) : (digits?.[1] ?? text.replace(/[\s-]/g, ''))
-    }
-    const next = candidate.slice(0, length)
-    if (next && pattern && !new RegExp(pattern.source, pattern.flags).test(next)) return
-    if (next === code) return
+  const size = Number.isInteger(groupSize) && groupSize > 0 ? groupSize : length
+  const [code, change] = useFieldValue(value, defaultValue, onChangeText)
+  const locked = disabled || !editable
+  function edit(next: string) {
+    if (locked || next === code || (next && pattern && !new RegExp(pattern).test(next))) return
     change(next)
     if (next.length === length && code.length < length) onComplete?.(next)
   }
+  function paste(text: string) {
+    const digits = text.match(new RegExp('(?:^|[^0-9])([0-9]{' + length + '})(?![0-9])'))
+    return digits?.[1] ?? text.replace(/[\s-]/g, '')
+  }
+  // 1.0.11 的宿主键入长度限制先于粘贴转换；由组件处理截断，以保留整段短信。
+  // Web 未提供原生平台的透明输入样式，明确保留覆盖层以免原文透出。
+  const textInputProps = {
+    ...props,
+    accessibilityLabel: props.accessibilityLabel ?? '验证码',
+    accessibilityState: { ...accessibilityState, disabled: locked },
+    secureTextEntry,
+    maxLength: undefined,
+    style: [styles.overlay, style]
+  }
   return (
-    <View style={[styles.group, (disabled || !editable) && styles.disabled]}>
-      <View
-        style={styles.cells}
-        pointerEvents="none"
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      >
-        {Array.from({ length }, (_, i) => (
-          <Fragment key={i}>
-            {groupSize > 0 && Number.isInteger(groupSize) && i > 0 && i % groupSize === 0 && (
-              <View style={[styles.separator, { backgroundColor: colors.separator }]} />
-            )}
-            <View
-              style={[
-                styles.cell,
-                {
-                  outlineWidth: invalid || (focused && i === Math.min(code.length, length - 1)) ? 2 : 0,
-                  boxShadow: colors.fieldShadow,
-                  outlineStyle: 'solid',
-                  outlineColor: invalid ? colors.danger : colors.accent,
-                  backgroundColor: colors.field
-                }
-              ]}
-            >
-              <OTPSlotContent
-                value={code[i]}
-                placeholder={placeholder?.[i]}
-                active={focused && i === code.length}
-                reduced={reduced}
-                secure={secureTextEntry}
-              />
-            </View>
-          </Fragment>
-        ))}
-      </View>
-      <TextInput
-        accessibilityLabel="验证码"
-        autoComplete="one-time-code"
-        textContentType="oneTimeCode"
-        inputMode="numeric"
-        autoCorrect={false}
-        {...props}
-        editable={editable && !disabled}
-        accessibilityState={{ ...props.accessibilityState, disabled: disabled || !editable }}
-        secureTextEntry={secureTextEntry}
-        value={code.slice(0, length)}
-        onChangeText={edit}
-        selection={{ start: Math.min(code.length, length), end: Math.min(code.length, length) }}
-        caretHidden
-        onFocus={event => {
-          setFocused(true)
-          onFocus?.(event)
-        }}
-        onBlur={event => {
-          setFocused(false)
-          onBlur?.(event)
-        }}
-        style={[styles.input, style]}
-      />
-    </View>
+    <NativeOTP
+      value={code.slice(0, length)}
+      onChange={edit}
+      maxLength={length}
+      isDisabled={locked}
+      isInvalid={invalid}
+      pasteTransformer={pasteTransformer ?? paste}
+      inputMode={inputMode}
+      onFocus={onFocus}
+      onBlur={onBlur}
+      placeholder={placeholder}
+      placeholderTextColor={placeholderTextColor}
+      textInputProps={textInputProps}
+    >
+      {Array.from({ length: Math.ceil(length / size) }, (_, group) => (
+        <Fragment key={group}>
+          {group > 0 && <NativeOTP.Separator />}
+          <NativeOTP.Group
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={styles.shrink}
+          >
+            {Array.from({ length: Math.min(size, length - group * size) }, (_, i) => {
+              const index = group * size + i
+              return (
+                <NativeOTP.Slot key={index} index={index} style={styles.shrink}>
+                  {secureTextEntry ? (
+                    <>
+                      <NativeOTP.SlotPlaceholder />
+                      <NativeOTP.SlotValue>{code[index] ? '•' : ''}</NativeOTP.SlotValue>
+                      <NativeOTP.SlotCaret />
+                    </>
+                  ) : undefined}
+                </NativeOTP.Slot>
+              )
+            })}
+          </NativeOTP.Group>
+        </Fragment>
+      ))}
+    </NativeOTP>
   )
 }
 const styles = StyleSheet.create({
-  group: { position: 'relative' },
-  cells: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  cell: {
-    width: 44,
-    flexShrink: 1,
-    height: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 14,
-    borderCurve: 'continuous'
-  },
-  separator: { width: 8, height: 2, borderRadius: 1, opacity: 0.5 },
-  input: { ...StyleSheet.absoluteFillObject, opacity: 0.02, color: 'transparent', backgroundColor: 'transparent' },
-  disabled: { opacity: 0.5 }
+  shrink: { flexShrink: 1 },
+  overlay: { ...StyleSheet.absoluteFillObject, opacity: 0.02, color: 'transparent', backgroundColor: 'transparent' }
 })

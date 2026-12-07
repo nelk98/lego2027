@@ -8,3 +8,8 @@ onlyBuiltDependencies:
   - '@swc/core'
   - core-js
   - core-js-pure
+# 1.0.11 的发布包在运行时导入 Uniwind，清单遗漏了该 peer。
+packageExtensions:
+  heroui-native@1.0.11:
+    peerDependencies:
+      uniwind: ^1.13.1

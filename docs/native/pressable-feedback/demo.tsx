@@ -6,7 +6,7 @@ export default function PressableFeedbackDemo() {
   const [subscribed, setSubscribed] = useState(false)
   return (
     <PressableFeedback
-      feedbackVariant="scale-ripple"
+      feedbackVariant="scale"
       pressedScale={0.995}
       accessibilityLabel="Neo home robot"
       onPress={() => setSubscribed(true)}
@@ -22,6 +22,9 @@ export default function PressableFeedbackDemo() {
               resizeMode="cover"
             />
             <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.25)' }]} />
+            <PressableFeedback.Ripple
+              animation={{ backgroundColor: { value: 'white' }, opacity: { value: [0, 0.3, 0] } }}
+            />
           </>
         }
       >

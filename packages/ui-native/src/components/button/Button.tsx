@@ -1,103 +1,66 @@
+import { useThemeColor } from 'heroui-native/hooks'
+import { Button as NativeButton } from 'heroui-native/button'
 import { Children, type ReactNode } from 'react'
-import { StyleSheet, ActivityIndicator } from 'react-native'
-import { FeedbackHost, type PressableFeedbackProps } from '../pressable-feedback/PressableFeedback.tsx'
-import { Text } from '../text/Text.tsx'
-import { useNativeColors } from '../native-theme-provider/NativeThemeProvider.tsx'
+import { feedbackOptions, type PressableFeedbackProps } from '../pressable-feedback/PressableFeedback.tsx'
+import { usePressProps } from '../pressable-feedback/usePressProps.ts'
+import { Spinner } from '../spinner/Spinner.tsx'
 export interface ButtonProps extends Omit<PressableFeedbackProps, 'children'> {
   children?: ReactNode
   variant?: 'primary' | 'secondary' | 'tertiary' | 'outline' | 'ghost' | 'danger' | 'danger-soft'
   size?: 'sm' | 'md' | 'lg'
   isIconOnly?: boolean
-  /** 加载期间忽略触按，同时向读屏器报告忙碌状态。 */
+  /** 加载时保留标签并禁用重复触按。 */
   isLoading?: boolean
 }
-export function Button({
-  variant = 'primary',
-  size = 'md',
-  isIconOnly,
+function LoadingIndicator({ variant = 'primary' }: Pick<ButtonProps, 'variant'>) {
+  const tone = {
+    primary: 'accent-foreground',
+    secondary: 'accent-soft-foreground',
+    tertiary: 'foreground',
+    outline: 'foreground',
+    ghost: 'foreground',
+    danger: 'danger-foreground',
+    'danger-soft': 'danger-soft-foreground'
+  } as const
+  const color = useThemeColor(tone[variant])
+  return <Spinner size="sm" color={color} />
+}
+export function useButtonProps({
   isLoading,
   isDisabled,
-  style,
-  children,
+  disabled,
+  pressedScale,
+  feedbackVariant,
   accessibilityState,
+  children,
   ...props
 }: ButtonProps) {
-  const c = useNativeColors()
-  const fill = {
-    primary: c.accent,
-    secondary: c.defaultFill,
-    tertiary: c.defaultFill,
-    outline: 'transparent',
-    ghost: 'transparent',
-    danger: c.dangerFill,
-    'danger-soft': c.dangerFill + '26'
-  }
-  const ink = {
-    primary: c.onAccent,
-    secondary: c.accentSoftForeground,
-    tertiary: c.text,
-    outline: c.text,
-    ghost: c.text,
-    danger: c.onDanger,
-    'danger-soft': c.danger
-  }
-  // JSX 插值会把一个标签拆成多个子节点，连续文字仍应共用同一份字色与字号。
+  const inactive = Boolean(isLoading || isDisabled || disabled)
+  const press = usePressProps({ ...props, disabled: inactive })
   const parts = Children.toArray(children)
-  const isLabel = (part: ReactNode) => typeof part === 'string' || typeof part === 'number'
-  const content = parts.length && parts.every(isLabel) ? [parts.join('')] : parts
-  const height = { sm: 40, md: 48, lg: 56 }[size]
-  return (
-    <FeedbackHost
-      buttonOverlay={
-        {
-          primary: c.onAccent + '1a',
-          secondary: c.text + '0a',
-          tertiary: c.text + '0a',
-          outline: c.defaultFill + '4d',
-          ghost: c.defaultFill + '4d',
-          danger: c.onDanger + '1a',
-          'danger-soft': c.dangerFill + '0f'
-        }[variant]
-      }
-      {...props}
-      isDisabled={isDisabled || isLoading}
-      accessibilityState={{ ...accessibilityState, busy: isLoading ?? accessibilityState?.busy }}
-      style={state => [
-        styles.button,
-        {
-          minHeight: height,
-          borderRadius: size === 'lg' ? 32 : 24,
-          gap: { sm: 6, md: 8, lg: 10 }[size],
-          minWidth: isIconOnly ? height : undefined,
-          paddingHorizontal: isIconOnly ? 0 : { sm: 14, md: 16, lg: 20 }[size],
-          backgroundColor: fill[variant],
-          borderWidth: variant === 'outline' ? 1 : 0,
-          borderColor: c.border
-        },
-        typeof style === 'function' ? style(state) : style
-      ]}
-    >
-      {isLoading ? <ActivityIndicator color={ink[variant]} /> : null}
-      {Children.map(content, part =>
-        isLabel(part) ? (
-          <Text
-            weight="medium"
-            type={size === 'sm' ? 'body-sm' : 'body'}
-            style={{
-              color: ink[variant],
-              fontSize: { sm: 14, md: 16, lg: 18 }[size],
-              lineHeight: { sm: 20, md: 24, lg: 28 }[size]
-            }}
-          >
-            {part}
-          </Text>
-        ) : (
-          part
-        )
-      )}
-    </FeedbackHost>
-  )
+  const isText = (part: ReactNode) => typeof part === 'string' || typeof part === 'number'
+  const content = parts.every(isText)
+    ? parts.join('')
+    : Children.map(parts, part => (isText(part) ? <NativeButton.Label>{part}</NativeButton.Label> : part))
+  return {
+    props: {
+      ...props,
+      ...press.props,
+      isDisabled: inactive,
+      accessibilityState: { ...accessibilityState, disabled: inactive, busy: isLoading ?? accessibilityState?.busy },
+      ...feedbackOptions(feedbackVariant, pressedScale)
+    },
+    children: isLoading ? (
+      <>
+        <LoadingIndicator variant={props.variant} />
+        {typeof content === 'string' ? <NativeButton.Label>{content}</NativeButton.Label> : content}
+      </>
+    ) : (
+      content
+    )
+  }
 }
-const styles = StyleSheet.create({
-  button: { borderCurve: 'continuous', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }
-})
+export function Button(props: ButtonProps) {
+  const button = useButtonProps(props)
+  return <NativeButton {...button.props}>{button.children}</NativeButton>
+}

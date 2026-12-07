@@ -1,3 +1,4 @@
+import { nativeRuntime, exportNativeRuntime } from './native-runtime.ts'
 import playground from './playground.ts'
 import { defineConfig } from 'vitepress'
 import tailwind from '@tailwindcss/vite'
@@ -14,7 +15,10 @@ export default defineConfig({
   base: process.env.LEGO_DOCS_BASE || '/',
   outDir: process.env.LEGO_RELEASE === '1' ? 'dist' : '.cache/site',
   cacheDir: '.cache/vitepress',
-  srcExclude: ['.cache/**', 'dist/**'],
+  srcExclude: ['**/.cache/**', '**/.expo/**', 'dist/**'],
+  buildEnd(site) {
+    exportNativeRuntime(site.outDir)
+  },
   themeConfig: {
     nav: [
       { text: '指南', link: '/guide' },
@@ -88,19 +92,14 @@ export default defineConfig({
     outline: { label: '本页内容' }
   },
   vite: {
-    plugins: [playground, tailwind()],
+    plugins: [nativeRuntime(), playground, tailwind()],
     esbuild: { jsx: 'automatic', jsxImportSource: 'react' },
     // 首次调参前预构建 React 与高亮依赖，避免开发服务器刷新并丢失示例状态。
     optimizeDeps: {
-      entries: ['web/**/*.tsx', 'native/*/demo.tsx', '.vitepress/theme/*.ts', '.vitepress/theme/*.tsx'],
-      include: ['react-native-web', 'react', 'react-dom/client', 'react/jsx-runtime', 'react/jsx-dev-runtime']
+      entries: ['web/**/*.tsx', '.vitepress/theme/*.ts', '.vitepress/theme/*.tsx'],
+      include: ['react', 'react-dom/client', 'react/jsx-runtime', 'react/jsx-dev-runtime']
     },
-    // 仅文档浏览器构建替换原生渲染器，Expo 和发布包继续使用 React Native。
-    resolve: {
-      alias: [{ find: /^react-native$/, replacement: 'react-native-web' }],
-      dedupe: ['react', 'react-dom', 'react-native-web']
-    },
-    // React Native Web 的 Animated 使用 global 访问浏览器定时器。
-    define: { global: 'globalThis', __H5_URL__: JSON.stringify(process.env.LEGO_DOCS_H5_URL || '') }
+    resolve: { dedupe: ['react', 'react-dom'] },
+    define: { __H5_URL__: JSON.stringify(process.env.LEGO_DOCS_H5_URL || '') }
   }
 })

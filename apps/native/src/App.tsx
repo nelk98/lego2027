@@ -1,3 +1,5 @@
+import '../global.css'
+import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { useEffect, useRef, useState } from 'react'
 import { ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -16,9 +18,11 @@ const appearance = { light: '浅色', dark: '深色' }
 
 export function App() {
   return (
-    <SafeAreaProvider>
-      <ThemedApp />
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <ThemedApp />
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   )
 }
 

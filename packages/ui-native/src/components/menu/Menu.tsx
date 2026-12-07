@@ -1,9 +1,16 @@
-import { useReducedMotion } from '../../motion/useReducedMotion.ts'
-import { createContext, useLayoutEffect, useState, useContext, type ReactNode } from 'react'
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native'
-import { useNativeColors } from '../native-theme-provider/NativeThemeProvider.tsx'
-import { AnchoredPopup, type PopoverProps } from '../popover/Popover.tsx'
-import { Row, useValue } from '../popover/controls.tsx'
+import { createContext, useContext, Fragment, type ComponentProps, type ReactNode } from 'react'
+import { ScrollView, StyleSheet, View } from 'react-native'
+import { Menu as Hero, useMenu } from 'heroui-native/menu'
+import { Button } from 'heroui-native/button'
+import { Separator } from 'heroui-native/separator'
+import type { PopoverProps } from '../popover/Popover.tsx'
+import { ToastHost } from '../toast/ToastHost.ts'
+import { usePopoverContentRef } from '../popover/usePopoverContentRef.ts'
+
+function Content(props: ComponentProps<typeof Hero.Content>) {
+  const ref = usePopoverContentRef(useMenu())
+  return <Hero.Content {...props} ref={ref} />
+}
 
 export interface MenuItem {
   /** 同一菜单树内唯一的操作标识。 */
@@ -23,125 +30,94 @@ export interface MenuProps extends Omit<PopoverProps, 'children'> {
   onAction?: (key: string) => void
 }
 
-const MenuAction = createContext<((key: string) => void) | undefined>(undefined)
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
-function MenuItemRow({ item, nested, onPress }: { item: MenuItem; nested: boolean; onPress: () => void }) {
-  const c = useNativeColors()
-  const reduced = useReducedMotion()
-  const [pressed, setPressed] = useState(false)
-  const [progress] = useState(() => new Animated.Value(0))
-  useLayoutEffect(() => {
-    const target = pressed && !item.disabled ? 1 : 0
-    if (reduced) {
-      progress.setValue(target)
-      return
-    }
-    const motion = Animated.timing(progress, {
-      toValue: target,
-      duration: 150,
-      useNativeDriver: false,
-      isInteraction: false
-    })
-    motion.start()
-    return () => motion.stop()
-  }, [pressed, item.disabled, reduced, progress])
-  const tone = item.variant === 'danger' ? c.danger : c.defaultFill
-  return (
-    <AnimatedPressable
-      accessibilityRole="menuitem"
-      accessibilityState={{ disabled: item.disabled }}
-      accessibilityLabel={item.description ? item.label + '，' + item.description : item.label}
-      disabled={item.disabled}
-      onPressIn={() => setPressed(true)}
-      onPressOut={() => setPressed(false)}
-      onPress={onPress}
-      style={{
-        borderRadius: 16,
-        backgroundColor: progress.interpolate({
-          inputRange: [0, 1],
-          outputRange: [tone + '00', item.variant === 'danger' ? tone + '1a' : tone]
-        }),
-        transform:
-          nested || reduced
-            ? undefined
-            : [{ scale: progress.interpolate({ inputRange: [0, 1], outputRange: [1, 0.98] }) }]
-      }}
-    >
-      <Row
-        prefix={item.prefix}
-        color={item.variant === 'danger' ? c.danger : undefined}
-        label={item.label}
-        detail={item.description}
-        state={{ disabled: item.disabled }}
-      />
-    </AnimatedPressable>
-  )
-}
-export function MenuRows({
-  items,
-  onAction,
-  nested = false
-}: {
-  items?: readonly MenuItem[]
-  onAction?: (key: string) => void
-  nested?: boolean
-}) {
-  const c = useNativeColors()
-  const parent = useContext(MenuAction)
+const MenuAction = createContext<MenuProps['onAction']>(undefined)
+
+export function MenuRows({ items, onAction }: Pick<MenuProps, 'items' | 'onAction'>) {
+  const rootAction = useContext(MenuAction)
   return (
     <>
       {items?.map((item, i) => (
-        <View key={item.key}>
-          {item.section && item.section !== items[i - 1]?.section ? (
-            <View
-              style={[
-                styles.heading,
-                i > 0 && {
-                  marginTop: 8,
-                  borderTopWidth: StyleSheet.hairlineWidth,
-                  borderColor: c.separator,
-                  paddingTop: 10
-                }
-              ]}
-            >
-              <Text style={[styles.headingText, { color: c.muted }]}>{item.section}</Text>
-            </View>
-          ) : null}
-          <MenuItemRow
-            item={item}
-            nested={nested}
+        <Fragment key={item.key}>
+          {item.section && item.section !== items[i - 1]?.section && (
+            <>
+              {i > 0 && <Separator />}
+              <Hero.Label>{item.section}</Hero.Label>
+            </>
+          )}
+          <Hero.Item
+            id={item.key}
+            variant={item.variant}
+            isDisabled={item.disabled}
+            shouldCloseOnSelect
             onPress={() => {
               onAction?.(item.key)
-              parent?.(item.key)
+              rootAction?.(item.key)
             }}
-          />
-        </View>
+          >
+            <>{item.prefix}</>
+            <View style={{ flex: 1 }}>
+              <Hero.ItemTitle>{item.label}</Hero.ItemTitle>
+              {item.description && <Hero.ItemDescription>{item.description}</Hero.ItemDescription>}
+            </View>
+          </Hero.Item>
+        </Fragment>
       ))}
     </>
   )
 }
-
-/** 操作完成后请求关闭菜单。 */
-export function Menu({ items, children, onAction, open, defaultOpen = false, onOpenChange, ...props }: MenuProps) {
-  const [visible, setVisible] = useValue(open, defaultOpen, onOpenChange)
-  return (
-    <AnchoredPopup appearance="menu" {...props} open={visible} onOpenChange={setVisible}>
-      <MenuAction.Provider
-        value={key => {
-          onAction?.(key)
-          setVisible(false)
-        }}
-      >
-        <View accessibilityRole="menu">
-          <MenuRows items={items} />
-          {children}
-        </View>
+export function Menu({
+  items,
+  children,
+  onAction,
+  label,
+  open,
+  defaultOpen,
+  disabled,
+  onOpenChange,
+  width = 260,
+  placement = 'bottom',
+  contentContainerStyle
+}: MenuProps) {
+  const rows = (
+    <ToastHost.Provider value={false}>
+      <MenuAction.Provider value={onAction}>
+        <MenuRows items={items} />
+        {children}
       </MenuAction.Provider>
-    </AnchoredPopup>
+    </ToastHost.Provider>
+  )
+  return (
+    <Hero
+      presentation="popover"
+      isOpen={open}
+      isDefaultOpen={defaultOpen}
+      isDisabled={disabled}
+      onOpenChange={onOpenChange}
+    >
+      <Hero.Trigger asChild isDisabled={disabled}>
+        <Button variant="secondary" accessibilityLabel={label} isDisabled={disabled} style={{ alignSelf: 'center' }}>
+          {label}
+        </Button>
+      </Hero.Trigger>
+      <Hero.Portal>
+        <Hero.Overlay />
+        <Content
+          presentation="popover"
+          width={width}
+          placement={placement}
+          align="center"
+          style={children != null ? StyleSheet.flatten(contentContainerStyle) : undefined}
+        >
+          {/* 官方子菜单通过同层 zIndex 浮到遮罩上方。额外的滚动容器会裁切子菜单并拦截点击。 */}
+          {children != null ? (
+            rows
+          ) : (
+            <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={contentContainerStyle}>
+              {rows}
+            </ScrollView>
+          )}
+        </Content>
+      </Hero.Portal>
+    </Hero>
   )
 }
-
-const styles = StyleSheet.create({
-  heading: { paddingHorizontal: 12, paddingBottom: 4 },
-  headingText: { fontSize: 14, lineHeight: 20, fontWeight: '500' }
-})

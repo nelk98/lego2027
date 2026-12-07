@@ -1,106 +1,58 @@
-import { createContext, useContext, useEffect, useRef, useState } from 'react'
-import { Platform, Animated, Easing, StyleSheet, View, type ViewProps } from 'react-native'
-import { useNativeColors } from '../native-theme-provider/NativeThemeProvider.tsx'
-import { useReducedMotion } from '../../motion/useReducedMotion.ts'
+import { Skeleton as NativeSkeleton } from 'heroui-native/skeleton'
+import { SkeletonGroup as NativeGroup } from 'heroui-native/skeleton-group'
+import { useContext, createContext, useState } from 'react'
+import { StyleSheet, View, type ViewProps } from 'react-native'
 export interface SkeletonProps extends ViewProps {
-  /** 为 false 时展示真实内容。嵌套在 SkeletonGroup 中时默认继承分组状态。 */
+  /** 为 false 时恢复内容，省略则继承最近分组。 */
   isLoading?: boolean
   variant?: 'shimmer' | 'pulse' | 'none'
 }
-export const SkeletonContext = createContext<Pick<SkeletonProps, 'isLoading' | 'variant'>>({})
-export function Skeleton({ isLoading, variant, children, style, onLayout, ...props }: SkeletonProps) {
+export const SkeletonContext = createContext<Pick<SkeletonProps, 'isLoading' | 'variant'> | null>(null)
+export function Skeleton({ children, isLoading, variant, accessibilityState, onLayout, ...props }: SkeletonProps) {
   const group = useContext(SkeletonContext)
-  const loading = isLoading ?? group.isLoading ?? true
-  const animation = variant ?? group.variant ?? 'shimmer'
-  const colors = useNativeColors()
-  const progress = useRef(new Animated.Value(0)).current
-  const motion = !useReducedMotion()
-  const [width, setWidth] = useState(0)
-  const [reveal] = useState(() => new Animated.Value(loading || (motion && animation !== 'none') ? 0 : 1))
-  useEffect(() => {
-    if (!motion || animation === 'none') {
-      reveal.setValue(loading ? 0 : 1)
-      return
-    }
-    const fade = Animated.timing(reveal, {
-      toValue: loading ? 0 : 1,
-      duration: 300,
-      easing: Easing.linear,
-      useNativeDriver: Platform.OS !== 'web',
-      isInteraction: false
-    })
-    fade.start()
-    return () => fade.stop()
-  }, [reveal, loading, motion, animation])
-  useEffect(() => {
-    if (!loading || !motion || animation === 'none') return
-    const timing = (value: number, duration: number) =>
-      Animated.timing(progress, {
-        toValue: value,
-        duration,
-        easing: animation === 'pulse' ? Easing.inOut(Easing.ease) : Easing.linear,
-        useNativeDriver: Platform.OS !== 'web',
-        isInteraction: false
-      })
-    const loop = Animated.loop(
-      animation === 'pulse' ? Animated.sequence([timing(1, 1000), timing(0, 1000)]) : timing(1, 1500)
-    )
-    loop.start()
-    return () => {
-      loop.stop()
-      progress.setValue(0)
-    }
-  }, [loading, motion, animation, progress])
+  const loading = isLoading ?? group?.isLoading ?? true
+  const effect = variant ?? group?.variant
+  const [pulseSize, setPulseSize] = useState({ width: 0, height: 0 })
+  const Placeholder = group ? NativeGroup.Item : NativeSkeleton
+  // 上游占位时卸载 children。让真实内容参与测量并保留状态，上游只负责等尺寸的占位与动效。
   return (
     <View
       {...props}
-      accessibilityState={{ ...props.accessibilityState, busy: loading }}
-      onLayout={e => {
-        if (loading && animation === 'shimmer') setWidth(e.nativeEvent.layout.width)
-        onLayout?.(e)
+      onLayout={event => {
+        if (effect === 'pulse') {
+          const { width, height } = event.nativeEvent.layout
+          setPulseSize(old => (old.width === width && old.height === height ? old : { width, height }))
+        }
+        onLayout?.(event)
       }}
-      style={[loading && styles.placeholder, loading && { backgroundColor: colors.muted + '4d' }, style]}
+      accessibilityState={{ ...accessibilityState, busy: loading }}
     >
-      <Animated.View
+      <View
+        pointerEvents={loading ? 'none' : undefined}
         accessibilityElementsHidden={loading}
         importantForAccessibility={loading ? 'no-hide-descendants' : 'auto'}
-        pointerEvents={loading ? 'none' : 'auto'}
-        style={{ opacity: reveal }}
+        style={loading ? styles.hidden : undefined}
       >
         {children}
-      </Animated.View>
-      {loading && motion && animation !== 'none' ? (
-        <Animated.View
+      </View>
+      {loading && (
+        <View
           pointerEvents="none"
-          style={[
-            StyleSheet.absoluteFill,
-
-            animation === 'pulse'
-              ? {
-                  backgroundColor: colors.surface,
-                  opacity: progress.interpolate({ inputRange: [0, 1], outputRange: [0, 0.5] })
-                }
-              : {
-                  width: width / 2,
-                  flexDirection: 'row',
-                  transform: [
-                    { translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [-width / 2, width] }) }
-                  ]
-                }
-          ]}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={StyleSheet.absoluteFill}
         >
-          {animation === 'shimmer' &&
-            Array.from({ length: 16 }, (_, i) => (
-              <View
-                key={i}
-                style={{ flex: 1, backgroundColor: colors.surface, opacity: 0.4 * (1 - Math.abs((i - 7.5) / 8)) }}
-              />
-            ))}
-        </Animated.View>
-      ) : null}
+          <Placeholder
+            isLoading
+            variant={effect}
+            style={[
+              effect === 'pulse' ? pulseSize : StyleSheet.absoluteFill,
+              { borderRadius: StyleSheet.flatten(props.style)?.borderRadius }
+            ]}
+          />
+        </View>
+      )}
     </View>
   )
 }
-const styles = StyleSheet.create({
-  placeholder: { overflow: 'hidden' }
-})
+const styles = StyleSheet.create({ hidden: { opacity: 0 } })

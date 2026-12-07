@@ -1,7 +1,11 @@
 import { Fragment } from 'react'
-import { Separator } from '../separator/Separator.tsx'
-import { StyleSheet, View, type ViewProps } from 'react-native'
-import { Radio, type RadioProps } from '../radio/Radio.tsx'
+import { RadioGroup as NativeRadioGroup } from 'heroui-native/radio-group'
+import { Radio as NativeRadio } from 'heroui-native/radio'
+import { Label } from 'heroui-native/label'
+import { Description } from 'heroui-native/description'
+import { Separator } from 'heroui-native/separator'
+import { View, type ViewProps } from 'react-native'
+import type { RadioProps } from '../radio/Radio.tsx'
 import { useFieldValue } from '../text-field/useFieldValue.ts'
 
 export interface RadioGroupOption {
@@ -38,30 +42,35 @@ export function RadioGroup({
     if (next !== undefined) onValueChange?.(next)
   })
   return (
-    <View
+    <NativeRadioGroup
       {...props}
-      accessibilityRole="radiogroup"
-      style={[styles.group, orientation === 'horizontal' && styles.horizontal, style]}
+      value={current}
+      isDisabled={disabled}
+      variant={indicatorVariant}
+      onValueChange={next => {
+        if (next !== current) change(next)
+      }}
+      style={[orientation === 'horizontal' && { flexDirection: 'row', flexWrap: 'wrap' }, style]}
     >
       {options.map((option, index) => (
         <Fragment key={option.value}>
           {showDividers && index > 0 && (
             <Separator orientation={orientation === 'horizontal' ? 'vertical' : 'horizontal'} />
           )}
-          <Radio
-            indicatorVariant={indicatorVariant}
-            label={option.label}
-            description={option.description}
-            disabled={disabled || option.disabled}
-            selected={option.value === current}
-            onSelectedChange={() => change(option.value)}
-          />
+          <NativeRadioGroup.Item
+            value={option.value}
+            isDisabled={disabled || option.disabled}
+            accessibilityLabel={option.label}
+            accessibilityHint={option.description}
+          >
+            <View style={{ flex: 1 }}>
+              <Label>{option.label}</Label>
+              {!!option.description && <Description>{option.description}</Description>}
+            </View>
+            <NativeRadio variant={indicatorVariant} />
+          </NativeRadioGroup.Item>
         </Fragment>
       ))}
-    </View>
+    </NativeRadioGroup>
   )
 }
-const styles = StyleSheet.create({
-  group: { gap: 12 },
-  horizontal: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 }
-})

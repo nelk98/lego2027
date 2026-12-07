@@ -464,13 +464,49 @@ try {
   // 所有原生示例都应在窄屏挂载，典型控件还需验证事件和受控状态。
   await page.goto(new URL('native/', origin).href)
   const nativeEntries = Object.entries(Object.assign({}, ...Object.values(nativeCatalog)))
+  assert.ok(nativeEntries.length >= 46, '原生示例目录应覆盖全部 46 个组件')
   assert.equal(await page.locator('.vp-doc li a').count(), nativeEntries.length)
+  async function waitForPopup(locator) {
+    await locator.evaluate(async node => {
+      const deadline = performance.now() + 5000
+      // 官方 Dialog 在父层播放 CSS 入场，锚点浮层直接更新内容的 opacity。
+      const layers = []
+      for (let layer = node; layer; layer = layer.parentElement) layers.push(layer)
+      let stable = 0
+      let last
+      do {
+        await new Promise(requestAnimationFrame)
+        const box = node.getBoundingClientRect()
+        const hit = node.ownerDocument.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+        const settled = last && Math.abs(box.y - last.y) < 0.1 && Math.abs(box.x - last.x) < 0.1
+        last = box
+        const ready =
+          settled &&
+          node.contains(hit) &&
+          layers.every(
+            layer =>
+              Number(getComputedStyle(layer).opacity) >= 0.999 &&
+              layer.getAnimations().every(animation => animation.playState !== 'running')
+          )
+        stable = ready ? stable + 1 : 0
+        if (performance.now() >= deadline) throw new Error('浮层未完成入场')
+      } while (stable < 3)
+    })
+  }
   for (const [slug, title] of nativeEntries) {
     const response = await page.goto(new URL('native/' + slug + '/', origin).href)
     assert.equal(response?.status(), 200, slug)
     const phone = page.frameLocator('.native-device-screen')
     const preview = phone.locator('.native-demo-content')
-    await preview.locator(':scope > *').first().waitFor({ state: 'attached' })
+    try {
+      await preview.locator(':scope > *').first().waitFor({ state: 'attached' })
+    } catch (cause) {
+      throw new Error(`原生示例 ${slug} 未挂载，页面错误：${errors.join('；') || '无'}`, { cause })
+    }
+    // 将手机置于移动导航下方，保证入口和 Portal 内的真实点击都落在 iframe 内。
+    await page
+      .locator('.native-device-screen')
+      .evaluate(screen => screen.scrollIntoView({ block: 'center', behavior: 'instant' }))
     if (slug === 'button') {
       const buttons = preview.getByRole('button')
       assert.deepEqual(await buttons.allTextContents(), [
@@ -490,6 +526,27 @@ try {
       assert.equal(a[1], b[1])
       const labelColor = name => preview.getByText(name, { exact: true }).evaluate(node => getComputedStyle(node).color)
       assert.notEqual(await labelColor('Secondary'), await labelColor('Tertiary'))
+      const primary = preview.getByRole('button', { name: 'Primary', exact: true })
+      await primary.hover()
+      const width = await primary.evaluate(node => node.getBoundingClientRect().width)
+      const sample = () =>
+        primary.evaluate(async node => {
+          const frames = []
+          const deadline = performance.now() + 400
+          do {
+            await new Promise(requestAnimationFrame)
+            frames.push(node.getBoundingClientRect().width)
+          } while (performance.now() < deadline)
+          return frames
+        })
+      await page.mouse.down()
+      const pressed = await sample()
+      await page.mouse.up()
+      const released = await sample()
+      const smallest = Math.min(...pressed)
+      const intermediate = frames => frames.some(w => w > smallest + 0.1 && w < width - 0.1)
+      assert.ok(smallest < width - 0.5 && intermediate(pressed), 'Button 按下应逐帧缩小')
+      assert.ok(Math.abs(released.at(-1) - width) < 0.5 && intermediate(released), 'Button 释放应逐帧复位')
     }
     if (slug === 'input') {
       const input = preview.getByRole('textbox', { name: 'Email' })
@@ -501,18 +558,22 @@ try {
       const input = preview.getByLabel('Password', { exact: true })
       const show = preview.getByRole('button', { name: 'Show password' })
       await input.fill('demo-password')
-      const field = await input.evaluate(node => {
-        const group = node.parentElement
-        return {
-          inputWidth: node.getBoundingClientRect().width,
-          groupWidth: group.getBoundingClientRect().width,
-          inputRing: parseFloat(getComputedStyle(node).outlineWidth),
-          groupRing: parseFloat(getComputedStyle(group).outlineWidth)
-        }
+      // 键盘聚焦时，字段和后缀按钮应处于同一个可见焦点环内。
+      const rings = await preview.evaluate(example => {
+        const field = example.querySelector('[aria-label="Password"]')
+        const toggle = example.querySelector('[aria-label="Show password"]')
+        const targets = [field, toggle].map(el => el.getBoundingClientRect())
+        return Array.from(example.querySelectorAll('*'))
+          .filter(el => {
+            const style = getComputedStyle(el)
+            return style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0
+          })
+          .map(el => {
+            const rect = el.getBoundingClientRect()
+            return targets.every(target => rect.left <= target.left + 1 && rect.right >= target.right - 1)
+          })
       })
-      assert.equal(field.inputWidth, field.groupWidth, '密码输入框的焦点环覆盖整组')
-      assert.ok(field.inputRing > 0)
-      assert.equal(field.groupRing, 0)
+      assert.deepEqual(rings, [true], '密码字段应有一个覆盖整组的焦点环')
       await page.keyboard.press('Tab')
       assert.ok(await show.evaluate(node => node === document.activeElement))
       await page.keyboard.press('Enter')
@@ -526,20 +587,45 @@ try {
       for (const preference of ['no-preference', 'reduce']) {
         await page.emulateMedia({ reducedMotion: preference })
         const bar = preview.getByRole('progressbar')
-        const result = await bar.evaluate(async node => {
-          const fill = node.lastElementChild.firstElementChild
+        const sampling = bar.evaluate(async node => {
+          const progress = () => {
+            const value = node.getAttribute('aria-valuenow')
+            if (value === null || node.textContent.match(/(\d+)%/)?.[1] !== value) {
+              throw new Error('进度条的可访问数值应与显示的百分比一致')
+            }
+            return Number(value)
+          }
+          const percentage = progress()
+          const fill = Array.from(node.querySelectorAll('*')).find(el => {
+            const rect = el.getBoundingClientRect()
+            const track = el.parentElement.getBoundingClientRect()
+            return (
+              rect.height > 0 &&
+              Math.abs((100 * rect.width) / track.width - percentage) <= 1 &&
+              getComputedStyle(el).backgroundColor !== 'rgba(0, 0, 0, 0)'
+            )
+          })
+          if (!fill) throw new Error('找不到与进度数值对应的填充条')
           const read = () => fill.getBoundingClientRect().width
           const start = read()
           const frames = []
-          node.ownerDocument.querySelector('[aria-label="增加已下载文件数"]').click()
-          const until = performance.now() + 500
+          let changedAt
+          const deadline = performance.now() + 4000
           do {
             await new Promise(requestAnimationFrame)
             frames.push(read())
-          } while (performance.now() < until)
+            if (!changedAt && progress() !== percentage) changedAt = performance.now()
+          } while (performance.now() < (changedAt ? changedAt + 500 : deadline))
           const end = frames.at(-1)
-          return { advanced: end > start, intermediate: frames.some(w => w > start && w < end) }
+          return {
+            advanced: end > start && progress() > percentage,
+            intermediate: frames.some(w => w > start && w < end)
+          }
         })
+        const [result] = await Promise.all([
+          sampling,
+          preview.getByRole('button', { name: '增加已下载文件数' }).click()
+        ])
         assert.ok(result.advanced)
         assert.equal(result.intermediate, preference === 'no-preference')
       }
@@ -553,15 +639,99 @@ try {
       await page.getByRole('button', { name: '预览', exact: true }).click()
       await preview.getByText('1', { exact: true }).waitFor()
     }
+    if (slug === 'bottom-sheet') {
+      await preview.getByRole('button', { name: '排序 · 最近更新' }).click()
+      const sort = phone.getByRole('button', { name: '按名称', exact: true })
+      await waitForPopup(sort)
+      // 直接点击已展示的行中心，避免浏览器再次滚动 iframe，将底部按钮移到父页粘性导航下方。
+      const row = await sort.boundingBox()
+      assert.ok(row)
+      const point = { x: row.x + row.width / 2, y: row.y + row.height / 2 }
+      assert.ok(
+        await page
+          .locator('.native-device-screen')
+          .evaluate((frame, { x, y }) => document.elementFromPoint(x, y) === frame, point)
+      )
+      await page.mouse.click(point.x, point.y)
+      const updated = preview.getByRole('button', { name: '排序 · 按名称' })
+      await updated.waitFor()
+      // 官方会把关闭的 BottomSheet 保留在屏外，操作行应离开命中区域，触发器可再次打开。
+      await sort.evaluate(async node => {
+        const deadline = performance.now() + 5000
+        while (node.isConnected && node.getBoundingClientRect().top < innerHeight) {
+          if (performance.now() >= deadline) throw new Error('底部面板关闭后仍停留在屏内')
+          await new Promise(requestAnimationFrame)
+        }
+      })
+      await updated.click()
+      await waitForPopup(sort)
+    }
     if (slug === 'dialog') {
       await preview.getByRole('button', { name: '保存草稿' }).click()
-      await phone.getByRole('button', { name: '确认保存' }).click()
+      const confirm = phone.getByRole('button', { name: '确认保存' })
+      await waitForPopup(confirm)
+      await confirm.click()
+      await confirm.waitFor({ state: 'hidden' })
       await preview.getByText('草稿已保存').waitFor()
     }
     if (slug === 'popover') {
       await preview.getByRole('button', { name: '文件格式说明' }).click()
-      await phone.getByText('支持的格式', { exact: true }).waitFor()
-      await page.keyboard.press('Escape')
+      const title = phone.getByText('支持的格式', { exact: true })
+      await title.waitFor()
+      assert.equal(await preview.getByText('支持的格式', { exact: true }).count(), 0, '弹层应挂载到 Portal')
+      await waitForPopup(phone.getByRole('dialog'))
+      // 设备外框会裁切圆角，选择手机屏幕内部的空白遮罩。
+      await phone.locator('body').click({ position: { x: 60, y: 116 } })
+      await title.waitFor({ state: 'hidden' })
+    }
+    if (slug === 'tabs') {
+      await preview.getByRole('tab', { name: '更新记录' }).click()
+      await preview.getByText('最近一次修改了项目描述。').waitFor()
+      await preview.getByText('当前有 3 份草稿。').waitFor({ state: 'hidden' })
+    }
+    if (slug === 'accordion') {
+      await preview.getByRole('button', { name: '可以离线编辑吗？' }).click()
+      await preview.getByText('可以。更改会暂存到设备上。').waitFor()
+    }
+    if (slug === 'menu') {
+      await preview.getByRole('button', { name: '账户操作' }).click()
+      await waitForPopup(phone.getByRole('menu'))
+      const item = phone.getByRole('menuitem', { name: '设置' })
+      await item.click()
+      await preview.getByText('已选择设置').waitFor()
+      await item.waitFor({ state: 'hidden' })
+    }
+    if (slug === 'sub-menu') {
+      await preview.getByRole('button', { name: '文档操作' }).click()
+      const menu = phone.getByRole('menu')
+      await waitForPopup(menu)
+      await menu.getByRole('menuitem', { name: '导出格式' }).click()
+      const pdf = menu.getByRole('menuitem', { name: 'PDF 文档' })
+      await waitForPopup(pdf)
+      await pdf.click()
+      await preview.getByText('导出格式 · PDF').waitFor()
+      await menu.waitFor({ state: 'hidden' })
+    }
+    if (slug === 'select') {
+      await preview.getByRole('combobox', { name: '可见范围 · 仅自己' }).click()
+      await waitForPopup(phone.getByRole('dialog'))
+      await phone.getByRole('option', { name: /团队成员/ }).click()
+      await preview.getByRole('combobox', { name: '可见范围 · 团队成员' }).waitFor()
+    }
+    if (slug === 'toast') {
+      await preview.getByRole('button', { name: '保存更改' }).click()
+      await preview.getByText('已保存', { exact: true }).waitFor()
+      const actions = phone.getByRole('button', { name: '撤销' })
+      await actions.first().waitFor()
+      // 官方 Toast 同时渲染隐藏的高度测量副本；只点击可响应指针的操作。
+      const actionIndex = await actions.evaluateAll(nodes =>
+        nodes.findIndex(node => getComputedStyle(node).pointerEvents !== 'none')
+      )
+      assert.ok(actionIndex >= 0, 'Toast 应提供可操作的撤销按钮')
+      const undo = actions.nth(actionIndex)
+      await waitForPopup(undo)
+      await undo.click()
+      await preview.getByText('未保存', { exact: true }).waitFor()
     }
     if (slug === 'skeleton') {
       await preview.getByRole('button', { name: '显示标题' }).click()

@@ -1,22 +1,25 @@
-import { StyleSheet, type TextProps } from 'react-native'
-import { useNativeColors } from '../native-theme-provider/NativeThemeProvider.tsx'
-
-import { FadingFieldText } from './FadingFieldText.tsx'
+import { FieldError as NativeFieldError } from 'heroui-native/field-error'
+import type { TextProps } from 'react-native'
 
 export interface FieldErrorProps extends TextProps {
   /** 为 true 时显示并向辅助技术播报错误。 */ invalid?: boolean
 }
-export function FieldError({ invalid = false, style, ...props }: FieldErrorProps) {
-  const colors = useNativeColors()
+export function FieldError({
+  invalid = false,
+  children,
+  style,
+  accessibilityRole = 'alert',
+  accessibilityLiveRegion = 'polite',
+  ...props
+}: FieldErrorProps) {
   return (
-    <FadingFieldText
-      visible={invalid}
-      exitDuration={100}
-      accessibilityRole="alert"
-      accessibilityLiveRegion="polite"
-      {...props}
-      style={[styles.text, { color: colors.danger }, style]}
-    />
+    <NativeFieldError
+      isInvalid={invalid}
+      accessibilityRole={accessibilityRole}
+      accessibilityLiveRegion={accessibilityLiveRegion}
+      textProps={{ ...props, style }}
+    >
+      {children}
+    </NativeFieldError>
   )
 }
-const styles = StyleSheet.create({ text: { fontSize: 14, lineHeight: 20 } })

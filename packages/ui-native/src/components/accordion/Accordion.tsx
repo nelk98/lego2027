@@ -1,8 +1,7 @@
-import { DisclosureContent } from './DisclosureContent.tsx'
 import type { ReactNode } from 'react'
-import { StyleSheet, View } from 'react-native'
-import { useNativeColors } from '../native-theme-provider/NativeThemeProvider.tsx'
-import { Body, Chevron, Row, toggleKey, useValue } from '../popover/controls.tsx'
+import { Accordion as Hero } from 'heroui-native/accordion'
+import { Typography } from 'heroui-native/text'
+import { NativeContent } from '../popover/NativeContent.tsx'
 
 export interface AccordionItem {
   key: string
@@ -24,38 +23,34 @@ export function Accordion({
   items,
   multiple = false,
   expandedKeys,
-  defaultExpandedKeys = [],
+  defaultExpandedKeys,
   onExpandedChange
 }: AccordionProps) {
-  const [keys, setKeys] = useValue(expandedKeys, defaultExpandedKeys, onExpandedChange)
-  const colors = useNativeColors()
+  const initial = multiple ? defaultExpandedKeys?.slice() : defaultExpandedKeys?.[0]
+  // 官方用 undefined 表示非受控；空数组可明确表达受控的全部收起状态。
+  const value = multiple ? expandedKeys?.slice() : expandedKeys && (expandedKeys[0] ?? [])
+  const change = (next: string | string[] | undefined) =>
+    onExpandedChange?.(Array.isArray(next) ? next : next === undefined ? [] : [next])
   return (
-    <View>
-      {items.map((item, index) => {
-        const expanded = multiple ? keys.includes(item.key) : keys[0] === item.key
-        return (
-          <View key={item.key}>
-            {index > 0 && <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: colors.separator }} />}
-            <Row
-              prefix={item.prefix}
-              style={styles.trigger}
-              label={item.label}
-              indicator={<Chevron direction={expanded ? 'up' : 'down'} color={colors.muted} />}
-              state={{ expanded, disabled: item.disabled }}
-              onPress={() => setKeys(toggleKey(keys, item.key, multiple))}
-            />
-            <DisclosureContent open={expanded}>
-              <View style={styles.panel}>
-                <Body>{item.children}</Body>
-              </View>
-            </DisclosureContent>
-          </View>
-        )
-      })}
-    </View>
+    <Hero
+      selectionMode={multiple ? 'multiple' : 'single'}
+      isCollapsible
+      defaultValue={initial}
+      value={value}
+      onValueChange={change}
+    >
+      {items.map(item => (
+        <Hero.Item key={item.key} value={item.key} isDisabled={item.disabled}>
+          <Hero.Trigger accessibilityLabel={item.label}>
+            {item.prefix}
+            <Typography style={{ flex: 1 }}>{item.label}</Typography>
+            <Hero.Indicator />
+          </Hero.Trigger>
+          <Hero.Content>
+            <NativeContent>{item.children}</NativeContent>
+          </Hero.Content>
+        </Hero.Item>
+      ))}
+    </Hero>
   )
 }
-const styles = StyleSheet.create({
-  trigger: { paddingHorizontal: 12, paddingVertical: 16, gap: 12 },
-  panel: { paddingHorizontal: 12, paddingBottom: 16 }
-})

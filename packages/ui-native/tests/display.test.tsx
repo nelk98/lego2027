@@ -1,33 +1,62 @@
-import { act, create, type ReactTestRenderer } from 'react-test-renderer'
-import { useState, type ReactElement } from 'react'
+import { act, create, type ReactTestInstance, type ReactTestRenderer } from 'react-test-renderer'
+import { createElement, useState, type ReactElement, type ReactNode } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
-import { Image, StyleSheet, Pressable, ScrollView, Text, View } from 'react-native'
-import { GlassView } from '../src/components/glass-view/GlassView.tsx'
-import { CloseButton } from '../src/components/close-button/CloseButton.tsx'
-import { LinkButton } from '../src/components/link-button/LinkButton.tsx'
-import { Button } from '../src/components/button/Button.tsx'
+import { Alert } from '../src/components/alert/Alert.tsx'
 import { Avatar } from '../src/components/avatar/Avatar.tsx'
+import { Button } from '../src/components/button/Button.tsx'
+import { Card } from '../src/components/card/Card.tsx'
+import { Chip } from '../src/components/chip/Chip.tsx'
+import { CloseButton } from '../src/components/close-button/CloseButton.tsx'
+import { GlassView } from '../src/components/glass-view/GlassView.tsx'
+import { LinkButton } from '../src/components/link-button/LinkButton.tsx'
+import { PressableFeedback } from '../src/components/pressable-feedback/PressableFeedback.tsx'
+import { ScrollShadow } from '../src/components/scroll-shadow/ScrollShadow.tsx'
+import { Separator } from '../src/components/separator/Separator.tsx'
 import { Skeleton } from '../src/components/skeleton/Skeleton.tsx'
 import { SkeletonGroup } from '../src/components/skeleton-group/SkeletonGroup.tsx'
-import { ScrollShadow } from '../src/components/scroll-shadow/ScrollShadow.tsx'
-vi.mock('react-native', async () => ({
-  ...(await import('./motion-mock.ts')).motionMock,
+import { Spinner } from '../src/components/spinner/Spinner.tsx'
+import { Surface } from '../src/components/surface/Surface.tsx'
+import { Text } from '../src/components/text/Text.tsx'
+import { ThemeBackground } from '../src/components/theme-background/ThemeBackground.tsx'
+
+function boundary(name: string, ...parts: string[]) {
+  const component = (props: { children?: ReactNode }) => createElement(name, props, props.children)
+  return Object.assign(component, Object.fromEntries(parts.map(part => [part, boundary(name + '.' + part)])))
+}
+vi.mock('react-native', () => ({
   View: 'View',
-  Text: 'Text',
-  Image: 'Image',
   ScrollView: 'ScrollView',
-  ActivityIndicator: 'ActivityIndicator',
-  Pressable: 'Pressable',
   StyleSheet: {
+    absoluteFill: { position: 'absolute' },
     create: (styles: unknown) => styles,
-    flatten: (styles: unknown) =>
-      Array.isArray(styles) ? Object.assign({}, ...styles.flat(Infinity).filter(Boolean)) : styles,
-    absoluteFill: {},
-    absoluteFillObject: {}
+    flatten: (style: unknown) => style
   },
-  Platform: { OS: 'ios' },
-  I18nManager: { isRTL: false }
+  Platform: { OS: 'ios' }
 }))
+vi.mock('expo-linear-gradient', () => ({ LinearGradient: boundary('Gradient') }))
+vi.mock('heroui-native/alert', () => ({ Alert: boundary('Alert', 'Title', 'Indicator', 'Content', 'Description') }))
+vi.mock('heroui-native/avatar', () => ({
+  Avatar: boundary('Avatar', 'Image', 'Fallback'),
+  useAvatar: () => ({ status: 'error' })
+}))
+vi.mock('heroui-native/button', () => ({ Button: boundary('Button', 'Label') }))
+vi.mock('heroui-native/card', () => ({ Card: boundary('Card', 'Header', 'Title', 'Body', 'Description', 'Footer') }))
+vi.mock('heroui-native/chip', () => ({ Chip: boundary('Chip', 'Label') }))
+vi.mock('heroui-native/close-button', () => ({ CloseButton: boundary('CloseButton') }))
+vi.mock('heroui-native/link-button', () => ({ LinkButton: boundary('LinkButton') }))
+vi.mock('heroui-native/pressable-feedback', () => ({
+  PressableFeedback: boundary('PressableFeedback', 'Highlight', 'Ripple')
+}))
+vi.mock('heroui-native/scroll-shadow', () => ({ ScrollShadow: boundary('ScrollShadow') }))
+vi.mock('heroui-native/separator', () => ({ Separator: boundary('Separator') }))
+vi.mock('heroui-native/skeleton', () => ({ Skeleton: boundary('Skeleton') }))
+vi.mock('heroui-native/skeleton-group', () => ({ SkeletonGroup: boundary('SkeletonGroup', 'Item') }))
+vi.mock('heroui-native/spinner', () => ({ Spinner: boundary('Spinner') }))
+vi.mock('heroui-native/surface', () => ({ Surface: boundary('Surface') }))
+vi.mock('heroui-native/text', () => ({ Typography: boundary('Typography') }))
+vi.mock('heroui-native/glass-view', () => ({ GlassView: boundary('GlassView') }))
+vi.mock('heroui-native/theme-background', () => ({ ThemeBackground: boundary('ThemeBackground') }))
+vi.mock('heroui-native/hooks', () => ({ useThemeColor: (token: string) => 'theme:' + token }))
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 let tree: ReactTestRenderer
 function render(element: ReactElement) {
@@ -35,128 +64,132 @@ function render(element: ReactElement) {
     tree = create(element)
   })
 }
+function nodes(name: string) {
+  return tree.root.findAll((node: ReactTestInstance) => String(node.type) === name)
+}
+function node(name: string) {
+  const result = nodes(name)
+  expect(result).toHaveLength(1)
+  return result[0]
+}
 afterEach(() => {
   act(() => tree?.unmount())
 })
-it('加载中的按钮禁止触按并报告忙碌状态', () => {
-  render(<Button isLoading>保存</Button>)
-  const target = tree.root.findByType(Pressable)
-  expect(target.props.disabled).toBe(true)
-  expect(target.props.accessibilityState).toMatchObject({ busy: true, disabled: true })
-  act(() => tree.update(<Button>保存</Button>))
-  expect(target.props.disabled).toBe(false)
-})
-it('多个文本片段共用原生标签，图标与文字可并排放置', () => {
-  render(<Button>排序 · {'最近更新'}</Button>)
-  expect(tree.root.findByType(Text).children).toEqual(['排序 · 最近更新'])
-  act(() =>
-    tree.update(
-      <Button>
-        <View testID="icon" />
-        继续
-      </Button>
-    )
-  )
-  expect(tree.root.findByType(Text).children).toEqual(['继续'])
-  expect(tree.root.findByProps({ testID: 'icon' })).toBeDefined()
-})
-it('头像错误显示姓名缩写，更换图片后可重新加载', () => {
-  const error = vi.fn()
-  render(<Avatar source={{ uri: 'a' }} name="Alex Lee" onError={error} />)
-  act(() => tree.root.findByType(Image).props.onError({ nativeEvent: { error: 'unavailable' } }))
-  expect(error).toHaveBeenCalledOnce()
-  expect(tree.root.findAllByType(Image)).toHaveLength(0)
-  expect(tree.root.findByType(Text).children).toEqual(['AL'])
-  act(() => tree.update(<Avatar source={{ uri: 'b' }} name="Alex Lee" />))
-  expect(tree.root.findByType(Image).props.source).toEqual({ uri: 'b' })
-  act(() => tree.root.findByType(Image).props.onLoad())
-  expect(tree.root.findAllByType(Text)).toHaveLength(0)
-})
-it('骨架屏分组传递加载状态，并保留内容组件状态', () => {
-  let instances = 0
-  function Counter() {
-    useState(() => ++instances)
-    return null
-  }
-  function sample(loading: boolean) {
-    return (
-      <SkeletonGroup isLoading={loading} variant="none">
-        <Skeleton testID="item">
-          <Counter />
-        </Skeleton>
-      </SkeletonGroup>
-    )
-  }
-  render(sample(true))
-  expect(tree.root.findByType(Skeleton).findByType(View).props.accessibilityState.busy).toBe(true)
-  act(() => tree.update(sample(false)))
-  expect(tree.root.findByType(Skeleton).findByType(View).props.accessibilityState.busy).toBe(false)
-  expect(instances).toBe(1)
-})
-it('视口大小、内容长度和滚动位置共同决定边缘阴影，并保留滚动回调', () => {
-  const onScroll = vi.fn()
-  render(<ScrollShadow onScroll={onScroll} />)
-  const scroll = tree.root.findByType(ScrollView)
-  const edges = () => tree.root.findAllByType(View).filter(view => view.props.pointerEvents === 'none')
-  act(() => {
-    scroll.props.onLayout({ nativeEvent: { layout: { height: 100, width: 40 } } })
-    scroll.props.onContentSizeChange(40, 250)
-  })
-  expect(edges()).toHaveLength(1)
-  act(() => scroll.props.onScroll({ nativeEvent: { contentOffset: { x: 0, y: 40 } } }))
-  expect(edges()).toHaveLength(2)
-  expect(onScroll).toHaveBeenCalledOnce()
-  act(() => scroll.props.onScroll({ nativeEvent: { contentOffset: { x: 0, y: 150 } } }))
-  expect(edges()).toHaveLength(1)
-  act(() => scroll.props.onContentSizeChange(40, 80))
-  act(() => scroll.props.onScroll({ nativeEvent: { contentOffset: { x: 0, y: 0 } } }))
-  expect(edges()).toHaveLength(0)
-})
 
-it('关闭按钮提供默认名称，链接按钮保留链接角色和事件', () => {
-  render(<CloseButton />)
-  expect(tree.root.findByType(Pressable).props.accessibilityLabel).toBe('关闭')
-  const onPress = vi.fn()
-  act(() => tree.update(<LinkButton onPress={onPress}>详情</LinkButton>))
-  const target = tree.root.findByType(Pressable)
-  expect(target.props.accessibilityRole).toBe('link')
-  act(() => target.props.onPress({}))
-  expect(onPress).toHaveBeenCalledOnce()
-})
-it('iOS 可提供模糊层，强制回退时恢复主题背景', () => {
-  const layer = <View testID="blur-layer" />
-  render(<GlassView blurLayer={layer} />)
-  expect(tree.root.findByProps({ testID: 'blur-layer' })).toBeDefined()
-  act(() => tree.update(<GlassView forceFallbackColor blurLayer={layer} />))
-  expect(tree.root.findAllByProps({ testID: 'blur-layer' })).toHaveLength(0)
-})
-
-it('按压动画保留宿主变换、状态样式及原始事件', () => {
-  const onPressIn = vi.fn(),
-    onPressOut = vi.fn(),
-    onLayout = vi.fn()
+it('提示与卡片按顺序组装官方子组件，容许隐藏状态图标', () => {
   render(
-    <Button
-      onLayout={onLayout}
-      onPressIn={onPressIn}
-      onPressOut={onPressOut}
-      style={({ pressed }) => ({ paddingLeft: pressed ? 8 : 12, transform: [{ translateX: 4 }] })}
-    >
-      保存
+    <Card header={<Chip>笔记</Chip>} title="标题" description="摘要" footer={<CloseButton />}>
+      <Alert indicator={null} title="已保存" description="刚刚同步" />
+    </Card>
+  )
+  expect(node('Card.Title').children).toEqual(['标题'])
+  expect(node('Card.Description').children).toEqual(['摘要'])
+  expect(node('Card.Header').findByType(Chip).props.children).toBe('笔记')
+  expect(node('Card.Footer').findByType(CloseButton)).toBeDefined()
+  expect(node('Alert.Title').children).toEqual(['已保存'])
+  expect(node('Alert.Description').children).toEqual(['刚刚同步'])
+  expect(nodes('Alert.Indicator')).toHaveLength(0)
+})
+it('头像将图片源与错误回调交给官方图片并生成备用缩写', () => {
+  const onError = vi.fn()
+  render(<Avatar name="Alex Lee" source={{ uri: 'picture' }} onError={onError} />)
+  expect(node('Avatar').props.alt).toBe('Alex Lee')
+  expect(node('Avatar.Image').props).toMatchObject({ source: { uri: 'picture' }, onError })
+  expect(node('Avatar.Fallback').children).toEqual(['AL'])
+})
+it('按钮加载期间保留多段标签、禁用重复操作，并转发触按', () => {
+  const onPress = vi.fn()
+  render(
+    <Button isLoading onPress={onPress}>
+      第 {2} 项
     </Button>
   )
-  const target = tree.root.findByType(Pressable)
-  const layout = { nativeEvent: { layout: { width: 300, height: 48 } } }
-  const event = { nativeEvent: { locationX: 12, locationY: 18 } }
-  act(() => target.props.onLayout(layout))
-  act(() => target.props.onPressIn(event))
-  const pressed = StyleSheet.flatten(target.props.style)
-  expect(pressed.paddingLeft).toBe(8)
-  expect(pressed.transform[0]).toEqual({ translateX: 4 })
-  expect(pressed.transform[1]).toHaveProperty('scale')
-  act(() => target.props.onPressOut(event))
-  expect(StyleSheet.flatten(target.props.style).paddingLeft).toBe(12)
-  expect(onPressIn).toHaveBeenCalledWith(event)
-  expect(onPressOut).toHaveBeenCalledWith(event)
-  expect(onLayout).toHaveBeenCalledWith(layout)
+  expect(node('Button').props).toMatchObject({
+    isDisabled: true,
+    accessibilityState: { busy: true, disabled: true },
+    onPress
+  })
+  expect(node('Button.Label').children).toEqual(['第 2 项'])
+  expect(node('Spinner').props.accessibilityRole).toBe('progressbar')
+  act(() => tree.update(<Button onPress={onPress}>完成</Button>))
+  expect(node('Button').props.isDisabled).toBe(false)
+  expect(nodes('Spinner')).toHaveLength(0)
+})
+it('按压缩放与涟漪由官方实现，状态渲染函数和原始事件仍生效', () => {
+  const onPressIn = vi.fn()
+  render(
+    <PressableFeedback
+      feedbackVariant="scale-ripple"
+      pressedScale={0.9}
+      onPressIn={onPressIn}
+      style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}
+    >
+      {({ pressed }) => <Text>{pressed ? '松开' : '按住'}</Text>}
+    </PressableFeedback>
+  )
+  expect(node('PressableFeedback').props.animation).toMatchObject({
+    scale: { value: 0.9, ignoreScaleCoefficient: true }
+  })
+  expect(node('PressableFeedback.Ripple')).toBeDefined()
+  const e = { nativeEvent: { locationX: 3, locationY: 7 } }
+  act(() => node('PressableFeedback').props.onPressIn(e))
+  expect(onPressIn).toHaveBeenCalledWith(e)
+  expect(node('PressableFeedback').props.style.opacity).toBe(0.8)
+  expect(node('Typography').children).toEqual(['松开'])
+})
+it('滚动阴影向官方根传递方向和渐变组件，回调接收原始滚动事件', () => {
+  const onScroll = vi.fn(),
+    onLayout = vi.fn()
+  render(
+    <ScrollShadow
+      orientation="horizontal"
+      size={28}
+      onScroll={onScroll}
+      onLayout={onLayout}
+      containerStyle={{ width: 100 }}
+    />
+  )
+  expect(node('ScrollShadow').props).toMatchObject({ orientation: 'horizontal', size: 28, style: { width: 100 } })
+  expect(node('ScrollShadow').props.LinearGradientComponent).toBeTypeOf('function')
+  const e = { nativeEvent: { contentOffset: { x: 16, y: 0 } } }
+  node('ScrollView').props.onScroll(e)
+  expect(onScroll).toHaveBeenCalledWith(e)
+  expect(node('ScrollView').props.onLayout).toBe(onLayout)
+})
+it('分组骨架向官方 Item 传递加载状态，切换时保留真实内容', () => {
+  let mounts = 0
+  function Counter() {
+    useState(() => ++mounts)
+    return null
+  }
+  const group = (loading: boolean) => (
+    <SkeletonGroup isLoading={loading} variant="pulse">
+      <Skeleton>
+        <Counter />
+      </Skeleton>
+    </SkeletonGroup>
+  )
+  render(group(true))
+  expect(node('SkeletonGroup').props.isLoading).toBe(true)
+  expect(node('SkeletonGroup.Item').props.variant).toBe('pulse')
+  act(() => tree.update(group(false)))
+  expect(nodes('SkeletonGroup.Item')).toHaveLength(0)
+  expect(mounts).toBe(1)
+})
+it('主题色映射、玻璃层回退及标题语义沿用 Lego 契约', () => {
+  render(
+    <Surface variant="secondary">
+      <ThemeBackground fallbackColor="accentInk" />
+      <GlassView fallbackColor="surfaceSecondary" forceFallbackColor />
+      <Text type="h3">章节</Text>
+      <Separator thickness={-1} />
+      <LinkButton>详情</LinkButton>
+    </Surface>
+  )
+  expect(node('Surface').props.variant).toBe('secondary')
+  expect(node('ThemeBackground').props.fallbackColor).toBe('accent-soft-foreground')
+  expect(node('GlassView').props).toMatchObject({ forceFallbackColor: true, fallbackColor: 'surface-secondary' })
+  expect(node('Typography').props.accessibilityRole).toBe('header')
+  expect(node('Separator').props.thickness).toBe(0)
+  expect(node('LinkButton').props.accessibilityRole).toBe('link')
 })

@@ -1,5 +1,9 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "jsx": "react-jsx", "types": ["react", "react-native"], "lib": ["ES2022"] },
-  "include": ["*/demo.tsx"]
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "types": ["react", "react-native"],
+    "lib": ["ES2022", "DOM"]
+  },
+  "include": ["*/demo.tsx", "preview.tsx"]
 }

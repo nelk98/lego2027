@@ -1,5 +1,6 @@
+import { LinkButton as NativeLink } from 'heroui-native/link-button'
 import { Platform } from 'react-native'
-import { Button, type ButtonProps } from '../button/Button.tsx'
+import { useButtonProps, type ButtonProps } from '../button/Button.tsx'
 type WebKeyEvent = {
   key: string
   repeat: boolean
@@ -8,39 +9,31 @@ type WebKeyEvent = {
   currentTarget: { tagName: string; click(): void }
 }
 export interface LinkButtonProps extends Omit<ButtonProps, 'variant'> {}
-export function LinkButton({ style, ...props }: LinkButtonProps) {
-  // RN Web 在没有 href 的 link 角色上不会派发键盘 click，交由现有 onPress 统一处理。
+export function LinkButton(props: LinkButtonProps) {
+  const button = useButtonProps({ ...props, variant: 'ghost' })
+  // RN Web 的无 href 链接通过 click 复用宿主的激活回调。
   const browserKeys =
     Platform.OS === 'web'
       ? {
           onKeyDown(event: WebKeyEvent) {
-            const host = event.currentTarget
             if (
               event.key === 'Enter' &&
               !event.repeat &&
               !event.defaultPrevented &&
-              host.tagName === 'DIV' &&
-              !props.disabled &&
-              !props.isDisabled &&
-              !props.isLoading
+              event.currentTarget.tagName === 'DIV' &&
+              !button.props.isDisabled
             ) {
               event.preventDefault()
-              host.click()
+              event.currentTarget.click()
             }
           }
         }
       : {}
+  // LinkButton 运行时将反馈模式原样传给 Button，声明仅列出其默认高亮模式。
+  const upstream = button.props as React.ComponentProps<typeof NativeLink>
   return (
-    <Button
-      accessibilityRole="link"
-      variant="ghost"
-      feedbackVariant="scale"
-      {...browserKeys}
-      {...props}
-      style={state => [
-        { minHeight: 0, height: 'auto', paddingHorizontal: 0, paddingVertical: 0 },
-        typeof style === 'function' ? style(state) : style
-      ]}
-    />
+    <NativeLink accessibilityRole="link" {...browserKeys} {...upstream}>
+      {button.children}
+    </NativeLink>
   )
 }

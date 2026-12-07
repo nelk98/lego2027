@@ -82,16 +82,22 @@ export function ProgressBar({
   const [width, setWidth] = useState(0)
   const valid = Number.isFinite(minValue) && Number.isFinite(maxValue) && maxValue > minValue && Number.isFinite(value)
   const percentage = valid ? Math.max(0, Math.min(100, ((value - minValue) / (maxValue - minValue)) * 100)) : 0
-  const valueText = Math.round(percentage) + '%'
+  const rounded = Math.round(percentage)
+  const valueText = rounded + '%'
+  // RN Web 通过独立的 ARIA 属性输出范围，原生读屏使用同一组 accessibilityValue。
+  const range =
+    props.accessibilityValue ?? (indeterminate ? undefined : { min: 0, max: 100, now: rounded, text: valueText })
   return (
     <View
       accessible
       accessibilityRole="progressbar"
       accessibilityLabel={label}
       accessibilityState={{ busy: indeterminate }}
-      accessibilityValue={
-        indeterminate ? undefined : { min: 0, max: 100, now: Math.round(percentage), text: valueText }
-      }
+      accessibilityValue={range}
+      aria-valuemin={range?.min}
+      aria-valuemax={range?.max}
+      aria-valuenow={range?.now}
+      aria-valuetext={range?.text}
       {...props}
       style={[styles.stack, style]}
     >

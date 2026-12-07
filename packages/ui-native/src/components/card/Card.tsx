@@ -1,34 +1,20 @@
-import { View, StyleSheet } from 'react-native'
+import { Card as NativeCard } from 'heroui-native/card'
 import type { ReactNode } from 'react'
-import { Surface, type SurfaceProps } from '../surface/Surface.tsx'
-import { Text } from '../text/Text.tsx'
+import type { SurfaceProps } from '../surface/Surface.tsx'
 export interface CardProps extends SurfaceProps {
   title?: string
   description?: string
   header?: ReactNode
   footer?: ReactNode
 }
-export function Card({ title, description, header, footer, children, style, ...props }: CardProps) {
+export function Card({ title, description, header, footer, children, ...props }: CardProps) {
   return (
-    <Surface {...props} style={style}>
-      {header && <View style={styles.header}>{header}</View>}
-      {title ? (
-        <Text accessibilityRole="header" weight="medium" style={styles.title}>
-          {title}
-        </Text>
-      ) : null}
-      {description ? (
-        <Text color="muted" style={styles.description}>
-          {description}
-        </Text>
-      ) : null}
-      {children}
-      {footer}
-    </Surface>
+    <NativeCard {...props}>
+      {header != null && <NativeCard.Header>{header}</NativeCard.Header>}
+      {title && <NativeCard.Title accessibilityRole="header">{title}</NativeCard.Title>}
+      {description && <NativeCard.Description>{description}</NativeCard.Description>}
+      {children != null && <NativeCard.Body style={{ display: 'contents' }}>{children}</NativeCard.Body>}
+      {footer != null && <NativeCard.Footer>{footer}</NativeCard.Footer>}
+    </NativeCard>
   )
 }
-const styles = StyleSheet.create({
-  header: { alignItems: 'flex-start' },
-  title: { fontSize: 18, lineHeight: 28 },
-  description: { fontSize: 16, lineHeight: 24 }
-})

@@ -6,7 +6,7 @@
 | ------------------- | ------------------------------ | ----------------------------------------------- | ----------------------------------------------------------------------------------- |
 | 后台 Web、Electron  | [apps/web](apps/web/README.md) | [@lego/ui-web](packages/ui-web/README.md)       | React TSX、HeroUI React、Tailwind CSS v4、自定义组件 SCSS。Electron 复用 Web 页面。 |
 | 前台 H5、微信小程序 | [apps/mobile](apps/mobile)     | [@lego/ui-mobile](packages/ui-mobile/README.md) | Taro React、自定义 Taro 组件、UnoCSS、SCSS。H5 和小程序使用同一份页面。             |
-| 原生 iOS、Android   | [apps/native](apps/native)     | [@lego/ui-native](packages/ui-native)           | Expo、React Native、Metro、自定义原生控件与 StyleSheet。                            |
+| 原生 iOS、Android   | [apps/native](apps/native)     | [@lego/ui-native](packages/ui-native)           | Expo、React Native、HeroUI Native 与 Uniwind。                                      |
 
 ## 启动调试
 
@@ -52,4 +52,4 @@
 
 新增 Web 示例时，在 `docs/web/<组件名>/` 同时维护 `index.md` 和默认导出 React 组件的 `demo.tsx`。参考 [Button](docs/web/button/index.md) 绑定预览和源码，在 `.vitepress/config.mts` 添加侧栏链接。Vue 仅用于文档站的主题和示例挂载。
 
-原生组件的用法和 API 见[原生组件目录](docs/native/index.md)。原生示例与组件页并排放在 `docs/native/<组件名>/`，文档构建时使用与原生调试应用相同的 React 和 React Native 版本检查示例类型。
+原生组件的用法和 API 见[原生组件目录](docs/native/index.md)。原生示例与组件页并排放在 `docs/native/<组件名>/`，手机预览由 Expo Metro 编译，使用与原生调试应用相同版本的 React、HeroUI Native 和 Uniwind。新增基础组件与 Pro 组件时遵循[原生封装规则](AGENTS.md#react-native-组件封装与文档)。

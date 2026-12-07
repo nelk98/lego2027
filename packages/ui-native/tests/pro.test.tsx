@@ -5,6 +5,13 @@ import { NumberStepper, type NumberStepperProps } from '../src/components/number
 import { ProgressBar } from '../src/components/progress-bar/ProgressBar.tsx'
 import type { ReactElement } from 'react'
 
+vi.mock('../src/components/native-theme-provider/NativeThemeProvider.tsx', async () => {
+  const { getNativeComponentTheme } = await import('@lego/styles/native')
+  const { defaultTheme } = await import('@lego/core/theme')
+  return { useNativeColors: () => getNativeComponentTheme(defaultTheme) }
+})
+vi.mock('../src/components/pressable-feedback/PressableFeedback.tsx', () => ({ PressableFeedback: 'Pressable' }))
+
 vi.mock('react-native', async () => ({
   ...(await import('./motion-mock.ts')).motionMock,
   Platform: { OS: 'ios' },
