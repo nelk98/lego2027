@@ -51,3 +51,5 @@
 `pnpm build:docs` 直接编译仓内源码，输出到 `docs/.cache/site`。运行 `pnpm preview:docs` 浏览静态文件，`pnpm test:docs` 验证默认根路径下的组件交互。使用系统 Chrome 时设置 `LEGO_BROWSER_CHANNEL=chrome`。整仓 `pnpm build` 将静态站点输出到 `docs/dist`。文档应用不发布到包源。
 
 新增 Web 示例时，在 `docs/web/<组件名>/` 同时维护 `index.md` 和默认导出 React 组件的 `demo.tsx`。参考 [Button](docs/web/button/index.md) 绑定预览和源码，在 `.vitepress/config.mts` 添加侧栏链接。Vue 仅用于文档站的主题和示例挂载。
+
+原生组件的用法和 API 见[原生组件目录](docs/native/index.md)。原生示例与组件页并排放在 `docs/native/<组件名>/`，文档构建时使用与原生调试应用相同的 React 和 React Native 版本检查示例类型。

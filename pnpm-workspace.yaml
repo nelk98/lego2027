@@ -2,6 +2,7 @@ packages:
   - 'packages/*'
   - 'apps/*'
   - 'docs'
+  - 'docs/native'
 onlyBuiltDependencies:
   - esbuild
   - '@swc/core'

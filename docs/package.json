@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vitepress dev . --host 127.0.0.1 --port 4320",
-    "build": "tsc --noEmit && vitepress build .",
+    "build": "tsc --noEmit && pnpm -C native typecheck && vitepress build .",
     "preview": "vitepress preview . --host 127.0.0.1 --port 4321"
   },
   "devDependencies": {
@@ -13,12 +13,14 @@
     "@heroui/react": "3.2.8",
     "@lego/core": "workspace:*",
     "@lego/styles": "workspace:*",
+    "@lego/ui-native": "workspace:*",
     "@lego/ui-web": "workspace:*",
     "@tailwindcss/vite": "4.3.5",
     "@types/react": "19.2.2",
     "@types/react-dom": "19.2.2",
     "react": "19.2.0",
     "react-dom": "19.2.0",
+    "react-native-web": "0.21.2",
     "sass": "1.108.2",
     "shiki": "2.5.0",
     "tailwindcss": "4.3.5",

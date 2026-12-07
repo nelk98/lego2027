@@ -4,6 +4,7 @@ import tailwind from '@tailwindcss/vite'
 
 import { menuTitle, componentDocs } from './component-docs.ts'
 import catalog from './catalog.ts'
+import { nativeCatalog } from './native-catalog.ts'
 
 export default defineConfig({
   title: 'Lego',
@@ -19,29 +20,55 @@ export default defineConfig({
       { text: '指南', link: '/guide' },
       { text: '主题', link: '/theme-builder' },
       { text: 'Web 组件', link: '/web/' },
-      { text: '移动端', link: '/mobile' }
+      { text: '移动端', link: '/mobile' },
+      { text: '原生组件', link: '/native/' }
     ],
-    sidebar: [
-      {
-        text: '开始使用',
-        items: [
-          { text: '安装与接入', link: '/guide' },
-          { text: '主题与样式', link: '/theme' },
-          { text: '主题编辑器', link: '/theme-builder' },
-          { text: '共享逻辑与存储', link: '/foundation' }
-        ]
-      },
-      { text: 'Web 与 Electron', items: [{ text: '组件总览', link: '/web/' }] },
-      ...Object.entries(catalog).map(([text, components]) => ({
-        text,
-        collapsed: false,
-        items: Object.entries(components).map(([slug, text]) => ({
-          text: menuTitle(slug, text),
-          link: '/web/' + slug + '/'
+    sidebar: {
+      '/native/': [
+        {
+          text: 'React Native',
+          items: [
+            { text: '组件总览', link: '/native/' },
+            { text: '运行与主题接入', link: '/mobile#ios-与-android' }
+          ]
+        },
+        ...Object.entries(nativeCatalog).map(([text, entries]) => ({
+          text,
+          collapsed: false,
+          items: Object.entries(entries).map(([slug, title]) => ({
+            text: menuTitle(slug, title, 'native'),
+            link: '/native/' + slug + '/'
+          }))
         }))
-      })),
-      { text: '移动端', items: [{ text: 'Taro 与 React Native', link: '/mobile' }] }
-    ],
+      ],
+      '/': [
+        {
+          text: '开始使用',
+          items: [
+            { text: '安装与接入', link: '/guide' },
+            { text: '主题与样式', link: '/theme' },
+            { text: '主题编辑器', link: '/theme-builder' },
+            { text: '共享逻辑与存储', link: '/foundation' }
+          ]
+        },
+        { text: 'Web 与 Electron', items: [{ text: '组件总览', link: '/web/' }] },
+        ...Object.entries(catalog).map(([text, components]) => ({
+          text,
+          collapsed: false,
+          items: Object.entries(components).map(([slug, text]) => ({
+            text: menuTitle(slug, text),
+            link: '/web/' + slug + '/'
+          }))
+        })),
+        {
+          text: '移动端',
+          items: [
+            { text: 'Taro 与 React Native', link: '/mobile' },
+            { text: '原生组件目录', link: '/native/' }
+          ]
+        }
+      ]
+    },
     sidebarMenuLabel: '目录',
     search: {
       provider: 'local',
@@ -65,10 +92,15 @@ export default defineConfig({
     esbuild: { jsx: 'automatic', jsxImportSource: 'react' },
     // 首次调参前预构建 React 与高亮依赖，避免开发服务器刷新并丢失示例状态。
     optimizeDeps: {
-      entries: ['web/**/*.tsx', '.vitepress/theme/*.ts', '.vitepress/theme/*.tsx'],
-      include: ['react', 'react-dom/client', 'react/jsx-runtime', 'react/jsx-dev-runtime']
+      entries: ['web/**/*.tsx', 'native/*/demo.tsx', '.vitepress/theme/*.ts', '.vitepress/theme/*.tsx'],
+      include: ['react-native-web', 'react', 'react-dom/client', 'react/jsx-runtime', 'react/jsx-dev-runtime']
     },
-    resolve: { dedupe: ['react', 'react-dom'] },
-    define: { __H5_URL__: JSON.stringify(process.env.LEGO_DOCS_H5_URL || '') }
+    // 仅文档浏览器构建替换原生渲染器，Expo 和发布包继续使用 React Native。
+    resolve: {
+      alias: [{ find: /^react-native$/, replacement: 'react-native-web' }],
+      dedupe: ['react', 'react-dom', 'react-native-web']
+    },
+    // React Native Web 的 Animated 使用 global 访问浏览器定时器。
+    define: { global: 'globalThis', __H5_URL__: JSON.stringify(process.env.LEGO_DOCS_H5_URL || '') }
   }
 })

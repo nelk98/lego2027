@@ -1,5 +1,15 @@
 // Rebuild the actual debug apps outside the source workspace, using only packed Lego dependencies.
-import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  statSync,
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync
+} from 'node:fs'
 import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { execFileSync } from 'node:child_process'
@@ -46,6 +56,10 @@ try {
   // 在独立消费端编译并打包文档示例，校验发布包的类型和运行时导出。
   const webSrc = join(dir, 'apps/web/src')
   cpSync(join(root, 'docs/web'), join(webSrc, 'examples'), { recursive: true })
+  cpSync(join(root, 'docs/native'), join(dir, 'apps/native/src/examples'), {
+    recursive: true,
+    filter: path => !path.endsWith('/node_modules') && (statSync(path).isDirectory() || path.endsWith('.tsx'))
+  })
   const entry = join(webSrc, 'main.tsx')
   writeFileSync(
     entry,
@@ -59,7 +73,7 @@ try {
     pnpm: { overrides }
   })
   const settings = readFileSync(join(root, 'pnpm-workspace.yaml'), 'utf8').replace(
-    /^  - '(?:packages\/\*|docs)'\n/gm,
+    /^  - '(?:packages\/\*|docs(?:\/native)?)'\n/gm,
     ''
   )
   writeFileSync(join(dir, 'pnpm-workspace.yaml'), settings)

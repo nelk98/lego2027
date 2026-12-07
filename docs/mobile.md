@@ -43,3 +43,15 @@ export function Example() {
   )
 }
 ```
+
+### 原生组件目录
+
+[浏览 46 个原生组件的 API、使用示例与平台说明](./native/)。在调试应用的「外观」切换主题色或深浅模式后，可回到相应分组查看效果。
+
+系统开启「减少动态效果」时，选择、展开和数值变更会直接显示结果。H5 预览通过浏览器的 `prefers-reduced-motion` 跟随同一偏好。
+
+### 数量与进度
+
+NumberStepper 支持受控值、上下限、小数步长和长按连调。ProgressBar 根据同一数值计算百分比，Badge 可以独立显示数量或叠在锚点上。调试应用中的「Pro 组件」可直接操作此示例。[Badge](https://heroui.pro/docs/native/components/badge) · [ProgressBar](https://heroui.pro/docs/native/components/progress-bar) · [NumberStepper](https://heroui.pro/docs/native/components/number-stepper)
+
+<<< ../apps/native/src/ProDemo.tsx

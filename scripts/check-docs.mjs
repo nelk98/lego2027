@@ -1,6 +1,7 @@
 import { controls as playgrounds } from '../docs/.vitepress/controls.ts'
 import { readdirSync } from 'node:fs'
 import catalog from '../docs/.vitepress/catalog.ts'
+import { nativeCatalog } from '../docs/.vitepress/native-catalog.ts'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
@@ -460,6 +461,127 @@ try {
   await mobileMenu.click()
   await go('switch')
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  // 所有原生示例都应在窄屏挂载，典型控件还需验证事件和受控状态。
+  await page.goto(new URL('native/', origin).href)
+  const nativeEntries = Object.entries(Object.assign({}, ...Object.values(nativeCatalog)))
+  assert.equal(await page.locator('.vp-doc li a').count(), nativeEntries.length)
+  for (const [slug, title] of nativeEntries) {
+    const response = await page.goto(new URL('native/' + slug + '/', origin).href)
+    assert.equal(response?.status(), 200, slug)
+    const phone = page.frameLocator('.native-device-screen')
+    const preview = phone.locator('.native-demo-content')
+    await preview.locator(':scope > *').first().waitFor({ state: 'attached' })
+    if (slug === 'button') {
+      const buttons = preview.getByRole('button')
+      assert.deepEqual(await buttons.allTextContents(), [
+        'Primary',
+        'Secondary',
+        'Tertiary',
+        'Ghost',
+        'Danger',
+        'Danger Soft'
+      ])
+      const secondary = preview.getByRole('button', { name: 'Secondary', exact: true })
+      const tertiary = preview.getByRole('button', { name: 'Tertiary', exact: true })
+      const appearance = button =>
+        button.evaluate(node => [node.getBoundingClientRect().height, getComputedStyle(node).backgroundColor])
+      const [a, b] = await Promise.all([appearance(secondary), appearance(tertiary)])
+      assert.equal(a[0], 48)
+      assert.equal(a[1], b[1])
+      const labelColor = name => preview.getByText(name, { exact: true }).evaluate(node => getComputedStyle(node).color)
+      assert.notEqual(await labelColor('Secondary'), await labelColor('Tertiary'))
+    }
+    if (slug === 'input') {
+      const input = preview.getByRole('textbox', { name: 'Email' })
+      assert.equal(await input.evaluate(node => getComputedStyle(node).borderTopWidth), '0px')
+      await input.fill('test@example.com')
+      assert.equal(await input.inputValue(), 'test@example.com')
+    }
+    if (slug === 'input-group') {
+      const input = preview.getByLabel('Password', { exact: true })
+      const show = preview.getByRole('button', { name: 'Show password' })
+      await input.fill('demo-password')
+      const field = await input.evaluate(node => {
+        const group = node.parentElement
+        return {
+          inputWidth: node.getBoundingClientRect().width,
+          groupWidth: group.getBoundingClientRect().width,
+          inputRing: parseFloat(getComputedStyle(node).outlineWidth),
+          groupRing: parseFloat(getComputedStyle(group).outlineWidth)
+        }
+      })
+      assert.equal(field.inputWidth, field.groupWidth, '密码输入框的焦点环覆盖整组')
+      assert.ok(field.inputRing > 0)
+      assert.equal(field.groupRing, 0)
+      await page.keyboard.press('Tab')
+      assert.ok(await show.evaluate(node => node === document.activeElement))
+      await page.keyboard.press('Enter')
+      assert.equal(await input.evaluate(node => node.type), 'text')
+      await preview.getByRole('button', { name: 'Hide password' }).click()
+      assert.equal(await input.evaluate(node => node.type), 'password')
+      assert.equal(await input.inputValue(), 'demo-password')
+    }
+    if (slug === 'progress-bar') {
+      // 从真实按钮触发更新，逐帧测量填充条，防止只验证了最终百分比。
+      for (const preference of ['no-preference', 'reduce']) {
+        await page.emulateMedia({ reducedMotion: preference })
+        const bar = preview.getByRole('progressbar')
+        const result = await bar.evaluate(async node => {
+          const fill = node.lastElementChild.firstElementChild
+          const read = () => fill.getBoundingClientRect().width
+          const start = read()
+          const frames = []
+          node.ownerDocument.querySelector('[aria-label="增加已下载文件数"]').click()
+          const until = performance.now() + 500
+          do {
+            await new Promise(requestAnimationFrame)
+            frames.push(read())
+          } while (performance.now() < until)
+          const end = frames.at(-1)
+          return { advanced: end > start, intermediate: frames.some(w => w > start && w < end) }
+        })
+        assert.ok(result.advanced)
+        assert.equal(result.intermediate, preference === 'no-preference')
+      }
+      await page.emulateMedia({ reducedMotion: 'no-preference' })
+    }
+    if (slug === 'number-stepper') {
+      await preview.getByRole('button', { name: '增加数量' }).click()
+      await preview.getByText('1', { exact: true }).waitFor()
+      await page.getByRole('button', { name: '代码', exact: true }).click()
+      await page.locator('.native-demo-source pre').waitFor()
+      await page.getByRole('button', { name: '预览', exact: true }).click()
+      await preview.getByText('1', { exact: true }).waitFor()
+    }
+    if (slug === 'dialog') {
+      await preview.getByRole('button', { name: '保存草稿' }).click()
+      await phone.getByRole('button', { name: '确认保存' }).click()
+      await preview.getByText('草稿已保存').waitFor()
+    }
+    if (slug === 'popover') {
+      await preview.getByRole('button', { name: '文件格式说明' }).click()
+      await phone.getByText('支持的格式', { exact: true }).waitFor()
+      await page.keyboard.press('Escape')
+    }
+    if (slug === 'skeleton') {
+      await preview.getByRole('button', { name: '显示标题' }).click()
+      await preview.getByText('沿江骑行指南').waitFor()
+    }
+    assert.equal(
+      await page.locator('.vp-doc h1[id]').evaluate(heading => heading.firstChild?.textContent?.trim()),
+      title,
+      slug
+    )
+    await page.locator('.vp-doc pre').filter({ hasText: 'export default function' }).waitFor({ state: 'attached' })
+    assert.deepEqual(
+      await page.locator('#api ~ table').first().locator('th').allTextContents(),
+      ['属性', '类型', '默认值', '说明'],
+      slug
+    )
+    assert.equal(await page.locator('.vp-doc a').filter({ hasText: '官方参考' }).count(), 1, slug)
+    assert.equal(await page.locator('.vp-doc a[href^="https://github.com/nelk98/hero-ui-native/"]').count(), 1, slug)
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), slug)
+  }
   assert.deepEqual(errors, [])
   console.log('文档示例、主题与切页检查通过')
 } finally {
