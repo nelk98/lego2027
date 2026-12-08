@@ -1,0 +1,31 @@
+<style>
+  :root {
+    color-scheme: light dark;
+  }
+  :root[data-theme='light'] {
+    color-scheme: light;
+  }
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+  }
+  .launch-view {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: Canvas;
+    color: CanvasText;
+    font:
+      1rem system-ui,
+      sans-serif;
+  }
+</style>
+<script>
+  try {
+    const theme = localStorage.getItem('lego.theme')
+    if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
+  } catch {
+    // 存储不可用时由 CSS 跟随系统。
+  }
+</script>
+<div class="launch-view" role="status">应用加载中</div>

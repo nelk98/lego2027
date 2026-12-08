@@ -60,10 +60,25 @@ const nav: AppLayoutItem[] = [
 function Workspace() {
   const { pathname } = useLocation()
   const current = nav.find(item => matchPath({ path: item.href, end: false }, pathname))
-  const [dark, setDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches)
+  const [mode, setMode] = useState(() => document.documentElement.dataset.theme ?? 'system')
   useLayoutEffect(() => {
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-  }, [dark])
+    const media = window.matchMedia('(prefers-color-scheme: dark)')
+    const apply = () => {
+      document.documentElement.dataset.theme = mode === 'system' ? (media.matches ? 'dark' : 'light') : mode
+    }
+    apply()
+    media.addEventListener('change', apply)
+    return () => media.removeEventListener('change', apply)
+  }, [mode])
+  const next = mode === 'system' ? 'light' : mode === 'light' ? 'dark' : 'system'
+  function switchMode() {
+    setMode(next)
+    try {
+      localStorage.setItem('lego.theme', next)
+    } catch {
+      // 存储不可用时仍可切换本次会话的主题。
+    }
+  }
   return (
     <main>
       <AppLayout
@@ -78,8 +93,8 @@ function Workspace() {
         header={<>工作区　/　{current?.label ?? '页面'}</>}
         toolbar={<h1 className="studio-title">{current?.label ?? '页面'}</h1>}
         actions={
-          <Button variant="ghost" size="small" onPress={() => setDark(!dark)}>
-            {dark ? '切换浅色' : '切换深色'}
+          <Button variant="ghost" size="small" onPress={switchMode}>
+            {next === 'system' ? '跟随系统' : next === 'light' ? '切换浅色' : '切换深色'}
           </Button>
         }
         renderLink={(item, props) => <Link {...props} to={item.href} />}

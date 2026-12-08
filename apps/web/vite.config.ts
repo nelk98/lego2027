@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -9,6 +10,13 @@ export default defineConfig({
   server: { host: address.host, port: address.port, strictPort: true },
   build: { outDir: process.env.LEGO_RELEASE === '1' ? 'dist' : '.cache/build' },
   plugins: [
+    {
+      name: 'lego-launch-view',
+      transformIndexHtml(html) {
+        const view = readFileSync(new URL('./src/components/launch-view/index.html', import.meta.url), 'utf8')
+        return html.replace('<!-- LaunchView -->', () => view)
+      }
+    },
     react(),
     tailwindcss(),
     {
