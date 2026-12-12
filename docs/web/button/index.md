@@ -1,3 +1,19 @@
+---
+apiPreviews:
+  variant: api/fields.tsx
+  size: api/fields.tsx
+  disabled: api/fields.tsx
+  loading: api/fields.tsx
+  icon: api/fields.tsx
+  iconPosition: api/fields.tsx
+  block: api/fields.tsx
+  type: api/fields.tsx
+  onClick: api/fields.tsx
+  onPress: api/fields.tsx
+  aria-label: api/fields.tsx
+  children: api/fields.tsx
+---
+
 # Button 按钮
 
 用于提交、保存或触发操作。一个操作区通常只保留一个主按钮，删除等高风险操作使用危险样式，并在必要时增加确认。

@@ -126,7 +126,7 @@ try {
   await page.goto(origin)
   const nav = page.locator('.VPNavBarMenu')
   assert.equal(await nav.evaluate(el => getComputedStyle(el).flexDirection), 'row')
-  const light = await background('body', '--background')
+  const light = await background('body', '--surface')
   await background('.VPFeature', '--surface')
   await background('.VPButton.brand', '--accent')
   await page.locator('.DocSearch-Button').click()
@@ -135,8 +135,11 @@ try {
   await background('.VPLocalSearchBox .shell', '--overlay')
   await page.keyboard.press('Escape')
   await page.goto(new URL('guide.html', origin).href)
-  await background('.VPSidebar', '--surface')
-  await background('.vp-doc div[class*="language-"]', '--surface')
+  await page.locator('.VPSidebar').getByRole('link', { name: '组件文档编写' }).click()
+  await page.getByRole('heading', { name: /^组件文档编写/, level: 1 }).waitFor()
+  await page.locator('.vp-doc pre').filter({ hasText: 'export default function TypePreview' }).waitFor()
+  assert.notEqual(await background('.VPSidebar', '--vp-c-bg-alt'), light)
+  await background('.vp-doc div[class*="language-"]', '--vp-code-block-bg')
   await page.locator('.VPSwitchAppearance:visible').first().click()
   await page.locator('html.dark').waitFor()
   await page.reload()
@@ -287,9 +290,10 @@ try {
       examples.length,
       slug
     )
+    assert.equal(await page.locator('#api ~ h2').first().getAttribute('id'), '演练场', slug)
     const api = page.locator('#api ~ table').first()
     await api.waitFor()
-    const columns = ['属性', '类型', '默认值', '说明']
+    const columns = ['属性', '说明', '类型', '默认值']
     assert.deepEqual(await api.locator('th').allTextContents(), columns, slug)
     assert.deepEqual(
       await api
@@ -309,6 +313,106 @@ try {
       )
     }
     assert.ok(await api.evaluate(el => el.scrollWidth <= el.clientWidth + 1), slug + ' 参数表溢出')
+    if (slug === 'button') {
+      const viewport = page.viewportSize()
+      const row = api.locator('tbody tr').first()
+      const trigger = row.getByRole('button', { name: 'variant' })
+      const detail = api.locator('.api-detail').first()
+      for (const width of [1920, 390]) {
+        await page.setViewportSize({ width, height: 900 })
+        assert.equal(await row.locator('.api-values code').count(), 7)
+        await trigger.focus()
+        await trigger.press('Enter')
+        await detail.waitFor()
+        const trial = detail.getByRole('group', { name: 'variant 试用' })
+        await trial.waitFor()
+        const values = trial.locator('.api-card > code')
+        assert.deepEqual(await values.allTextContents(), await row.locator('.api-values code').allTextContents())
+        assert.equal(await detail.locator('pre').count(), 1)
+        const fixedCode = await trial.locator('pre').innerText()
+        assert.ok(
+          (await trial.locator('.api-example').boundingBox()).y < (await trial.locator('.api-cards').boundingBox()).y
+        )
+        assert.equal(await trial.getByRole('radio').count(), 0)
+        const buttons = await trial.getByRole('button').all()
+        assert.equal(buttons.length, 7)
+        for (const sample of buttons) {
+          await sample.click()
+          assert.equal(await trial.locator('pre').innerText(), fixedCode)
+        }
+        assert.ok(await api.evaluate(el => el.scrollWidth <= el.clientWidth + 1))
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+        if (width === 1920) assert.ok((await api.boundingBox()).width >= 1100)
+        for (const button of (await api.locator('.api-field button').all()).slice(1)) {
+          const field = await button.innerText()
+          await button.click()
+          const panel = api.locator('.api-detail:visible')
+          const sample = panel.getByRole('group', { name: field + ' 试用' })
+          await sample.waitFor()
+          assert.equal(await detail.isVisible(), false)
+          assert.equal(await sample.getByRole('button').count(), await panel.locator('.api-card p').count(), field)
+          assert.equal(await panel.locator('pre:visible').count(), 1, field)
+          if (field === 'disabled' || field === 'loading') {
+            assert.equal(await sample.getByRole('button').last().isDisabled(), true)
+            assert.ok((await panel.locator('pre').innerText()).includes(field))
+          }
+          if (field === 'type') {
+            await sample.getByRole('button', { name: '提交' }).click()
+            assert.equal(await sample.locator('output').innerText(), '表单已提交')
+            await sample.getByRole('button', { name: '重置' }).click()
+            assert.equal(await sample.locator('output').innerText(), '表单已重置')
+          }
+          if (field === 'onClick' || field === 'onPress') {
+            await sample.getByRole('button').press('Enter')
+            assert.equal(await sample.locator('output').innerText(), '已触发 1 次')
+          }
+          if (field === 'size') {
+            const heights = await sample.locator('button').evaluateAll(nodes => nodes.map(el => el.offsetHeight))
+            assert.ok(heights[0] < heights[1] && heights[1] < heights[2])
+          }
+          if (field === 'aria-label') await sample.getByRole('button', { name: '新增条目' }).waitFor()
+          assert.ok(await api.evaluate(el => el.scrollWidth <= el.clientWidth + 1), field)
+          await button.press('Space')
+          assert.equal(await api.locator('.api-detail:visible').count(), 0)
+        }
+      }
+      await page.setViewportSize(viewport)
+    }
+    if (slug === 'input' || slug === 'dialog') {
+      const field = slug === 'input' ? 'type' : 'triggerLabel'
+      const trigger = api.getByRole('button', { name: field, exact: true })
+      await trigger.click()
+      const group = api.getByRole('group', { name: field + ' 试用' })
+      if (slug === 'input') {
+        const initialViewport = page.viewportSize()
+        for (const width of [1784, 390]) {
+          await page.setViewportSize({ width, height: 900 })
+          const first = group.getByRole('textbox', { name: '显示名称' })
+          const email = group.getByRole('textbox', { name: '邮箱' })
+          const fixedCode = await group.locator('pre').innerText()
+          await first.click()
+          assert.equal(await first.evaluate(el => el === document.activeElement), true)
+          await page.keyboard.press('Tab')
+          assert.equal(await email.evaluate(el => el === document.activeElement), true)
+          await email.click()
+          await email.press('ControlOrMeta+a')
+          await page.keyboard.type('demo@example.com')
+          assert.equal(await email.inputValue(), 'demo@example.com')
+          assert.equal(await email.evaluate(el => el === document.activeElement), true)
+          assert.equal(await group.locator('pre').innerText(), fixedCode)
+          assert.equal(await group.getByRole('radio').count(), 0)
+        }
+        await page.setViewportSize(initialViewport)
+      } else {
+        const open = group.getByRole('button', { name: '预览设置' })
+        await open.click()
+        await page.getByRole('dialog', { name: '预览设置' }).waitFor()
+        await page.keyboard.press('Escape')
+        await page.getByRole('dialog').waitFor({ state: 'hidden' })
+        await page.waitForFunction(el => el === document.activeElement, await open.elementHandle())
+      }
+      await trigger.click()
+    }
     if (slug === 'app-layout') {
       const trigger = stage.getByRole('button', { name: '打开导航' })
       if (await trigger.isVisible()) await trigger.click()
@@ -468,6 +572,41 @@ try {
   await go('switch')
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   // 所有原生示例都应在窄屏挂载，典型控件还需验证事件和受控状态。
+  const bench = page.getByRole('region', { name: '组件演练场' })
+  const benchStage = bench.locator('.bench-stage')
+  await page.goto(new URL('web/input/#演练场', origin).href)
+  await bench.getByLabel('placeholder', { exact: true }).fill('演练输入')
+  await benchStage.getByPlaceholder('演练输入').fill('abc')
+  await benchStage.getByText('3 字').waitFor()
+  await bench.getByLabel('筛选配置属性').fill('autoComplete')
+  await bench.getByLabel('autoComplete', { exact: true }).waitFor()
+  assert.ok(
+    await bench
+      .locator('.bench-config')
+      .evaluate(el => el.getBoundingClientRect().top >= el.previousElementSibling.getBoundingClientRect().bottom - 1)
+  )
+  await bench.getByRole('button', { name: '重置配置' }).click()
+  assert.equal(await benchStage.getByPlaceholder('输入内容').inputValue(), 'abc')
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await page.setViewportSize({ width: 1784, height: 925 })
+  await page.goto(new URL('web/button/#演练场', origin).href)
+  await bench.getByLabel('size', { exact: true }).selectOption({ label: 'large' })
+  const liveButton = benchStage.getByRole('button')
+  assert.equal(await liveButton.getAttribute('data-size'), 'large')
+  assert.notEqual(await liveButton.evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)')
+  await liveButton.click()
+  await liveButton.getByText('点击次数 1').waitFor()
+  await bench.getByLabel('loading', { exact: true }).selectOption({ label: 'true' })
+  assert.ok(await liveButton.isDisabled())
+  assert.ok(
+    await bench
+      .locator('.bench-config')
+      .evaluate(el => el.getBoundingClientRect().left >= el.previousElementSibling.getBoundingClientRect().right - 1)
+  )
+  await bench.getByRole('button', { name: '重置配置' }).click()
+  assert.ok(await liveButton.isEnabled())
+  assert.equal(await liveButton.getAttribute('data-size'), 'medium')
+  await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(new URL('native/', origin).href)
   const nativeEntries = Object.entries(Object.assign({}, ...Object.values(nativeCatalog)))
   assert.ok(nativeEntries.length >= 46, '原生示例目录应覆盖全部 46 个组件')
@@ -695,6 +834,22 @@ try {
       await preview.getByText('最近一次修改了项目描述。').waitFor()
       await preview.getByText('当前有 3 份草稿。').waitFor({ state: 'hidden' })
     }
+    if (slug === 'chip') {
+      const field = page.locator('.api-field').getByRole('button', { name: 'size', exact: true })
+      await field.click()
+      const panel = page.locator('.api-detail:visible')
+      assert.match(await panel.locator('pre').innerText(), /<Chip size="sm">/)
+      await panel.frameLocator('iframe').getByText('Small', { exact: true }).waitFor()
+      await field.click()
+      await bench.scrollIntoViewIfNeeded()
+      const nativeStage = bench.frameLocator('iframe')
+      await nativeStage.getByText('Small', { exact: true }).waitFor()
+      await bench.getByLabel('children', { exact: true }).fill('演练标签')
+      await nativeStage.getByText('演练标签', { exact: true }).waitFor()
+      await preview.getByText('Small', { exact: true }).waitFor()
+      await bench.getByRole('button', { name: '重置配置' }).click()
+      await nativeStage.getByText('Small', { exact: true }).waitFor()
+    }
     if (slug === 'accordion') {
       await preview.getByRole('button', { name: '可以离线编辑吗？' }).click()
       await preview.getByText('可以。更改会暂存到设备上。').waitFor()
@@ -751,7 +906,7 @@ try {
     await page.locator('.vp-doc pre').filter({ hasText: 'export default function' }).waitFor({ state: 'attached' })
     assert.deepEqual(
       await page.locator('#api ~ table').first().locator('th').allTextContents(),
-      ['属性', '类型', '默认值', '说明'],
+      ['属性', '说明', '类型', '默认值'],
       slug
     )
     assert.equal(await page.locator('.vp-doc a').filter({ hasText: '官方参考' }).count(), 1, slug)

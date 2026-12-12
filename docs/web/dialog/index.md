@@ -1,3 +1,8 @@
+---
+apiPreviews:
+  triggerLabel: api/trigger.tsx
+---
+
 # Dialog 对话框
 
 展示需要集中处理的内容。关闭后焦点返回触发按钮。

@@ -1,4 +1,5 @@
 import { nativeRuntime, exportNativeRuntime } from './native-runtime.ts'
+import { workbench } from './workbench.ts'
 import playground from './playground.ts'
 import { defineConfig } from 'vitepress'
 import tailwind from '@tailwindcss/vite'
@@ -52,7 +53,8 @@ export default defineConfig({
             { text: '安装与接入', link: '/guide' },
             { text: '主题与样式', link: '/theme' },
             { text: '主题编辑器', link: '/theme-builder' },
-            { text: '共享逻辑与存储', link: '/foundation' }
+            { text: '共享逻辑与存储', link: '/foundation' },
+            { text: '组件文档编写', link: '/component-authoring' }
           ]
         },
         { text: 'Web 与 Electron', items: [{ text: '组件总览', link: '/web/' }] },
@@ -92,7 +94,7 @@ export default defineConfig({
     outline: { label: '本页内容' }
   },
   vite: {
-    plugins: [nativeRuntime(), playground, tailwind()],
+    plugins: [workbench(), nativeRuntime(), playground, tailwind()],
     esbuild: { jsx: 'automatic', jsxImportSource: 'react' },
     // 首次调参前预构建 React 与高亮依赖，避免开发服务器刷新并丢失示例状态。
     optimizeDeps: {

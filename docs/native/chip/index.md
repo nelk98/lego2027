@@ -1,3 +1,8 @@
+---
+apiPreviews:
+  size: demo.tsx
+---
+
 # Chip 标签
 
 用紧凑标签标记内容状态，或提供可轻触的筛选选项。

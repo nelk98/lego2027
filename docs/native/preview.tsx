@@ -1,8 +1,9 @@
 import './global.css'
+import { PreviewBoundary } from '../.vitepress/theme/PreviewBoundary.tsx'
 import { PreviewColors } from './PreviewColors.tsx'
 import { Uniwind } from 'uniwind'
 import { registerRootComponent } from 'expo'
-import { useSyncExternalStore, type ComponentType } from 'react'
+import { useEffect, useState, useSyncExternalStore, type Context, type ComponentType } from 'react'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { NativeThemeProvider } from '@lego/ui-native'
@@ -17,13 +18,41 @@ declare const require: {
     pattern: RegExp
   ): {
     keys(): string[]
-    (path: string): { default: ComponentType }
+    (path: string): { default: ComponentType; Settings?: Context<Record<string, unknown>> }
   }
 }
-const demos = require.context('.', true, /^\.\/[^/]+\/demo\.tsx$/)
-const slug = new URLSearchParams(location.search).get('component') ?? ''
-const path = './' + slug + '/demo.tsx'
-const Demo = demos.keys().includes(path) ? demos(path).default : undefined
+const demos = require.context('.', true, /^\.\/[^/]+\/(?:demo|api\/[\w-]+)\.tsx$/)
+const benches = require.context('./.cache/workbench', false, /\.tsx$/)
+const params = new URLSearchParams(location.search)
+const slug = params.get('component') ?? ''
+const path = './' + slug + '/' + (params.get('example') ?? 'demo.tsx')
+const benchPath = './' + slug + '.tsx'
+const bench = params.has('workbench') && benches.keys().includes(benchPath) ? benches(benchPath) : undefined
+const Demo = bench?.default ?? (demos.keys().includes(path) ? demos(path).default : undefined)
+
+function Example() {
+  const [settings, setSettings] = useState<Record<string, unknown>>({})
+  useEffect(() => {
+    if (!bench) return
+    function receive(event: MessageEvent) {
+      if (event.origin === location.origin && event.source === parent && event.data?.type === 'lego-workbench-settings')
+        setSettings(event.data.settings)
+    }
+    window.addEventListener('message', receive)
+    parent.postMessage({ type: 'lego-workbench-ready' }, location.origin)
+    return () => window.removeEventListener('message', receive)
+  }, [])
+  if (!Demo) return '找不到此组件示例。'
+  return bench?.Settings ? (
+    <PreviewBoundary settings={settings}>
+      <bench.Settings.Provider value={settings}>
+        <Demo />
+      </bench.Settings.Provider>
+    </PreviewBoundary>
+  ) : (
+    <Demo />
+  )
+}
 const titles = Object.assign({}, ...Object.values(nativeCatalog)) as Record<string, string>
 const title = titles[slug]?.split(' ')[0] ?? 'Native'
 document.title = title + ' · Lego'
@@ -56,7 +85,9 @@ function Preview() {
           <NativeThemeProvider theme={theme} toastInsets={{ top: 42, bottom: 20 }}>
             <main className="native-screen" style={{ backgroundColor: colors.background, color: colors.text }}>
               <header className="native-screen-heading">{title}</header>
-              <div className="native-demo-content">{Demo ? <Demo /> : '找不到此组件示例。'}</div>
+              <div className="native-demo-content">
+                <Example />
+              </div>
             </main>
           </NativeThemeProvider>
         </PreviewColors>

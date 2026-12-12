@@ -5,5 +5,5 @@
     "types": ["react", "react-native"],
     "lib": ["ES2022", "DOM"]
   },
-  "include": ["*/demo.tsx", "preview.tsx"]
+  "include": ["*/demo.tsx", "*/api/*.tsx", "preview.tsx"]
 }

@@ -2,10 +2,22 @@ import { defineComponent, h, ref } from 'vue'
 import { withBase } from 'vitepress'
 
 export const NativeDemo = defineComponent({
-  props: { name: { type: String, required: true }, title: { type: String, required: true } },
+  props: { file: String, name: { type: String, required: true }, title: { type: String, required: true } },
   setup(props, { slots }) {
     const source = ref(false)
-    const url = withBase('/native-preview.html') + '?component=' + encodeURIComponent(props.name)
+    const params = new URLSearchParams({ component: props.name })
+    if (props.file) params.set('example', props.file)
+    const url = withBase('/native-preview.html') + '?' + params
+    const device = () =>
+      h('div', { class: 'native-device' }, [
+        h('iframe', { src: url, title: props.title + ' · 移动端预览', class: 'native-device-screen' })
+      ])
+    if (props.file)
+      return () =>
+        h('div', { class: 'api-preview' }, [
+          h('div', { class: 'api-example' }, [h('strong', '用法示例'), slots.default?.()]),
+          h('div', { class: 'native-demo-stage' }, [device()])
+        ])
     return () =>
       h('section', { class: 'native-demo', 'aria-label': props.title + '示例' }, [
         h('div', { class: 'native-demo-toolbar' }, [
@@ -22,11 +34,7 @@ export const NativeDemo = defineComponent({
             h('span', { 'aria-hidden': 'true' }, '↗')
           ])
         ]),
-        h('div', { class: 'native-demo-stage', hidden: source.value }, [
-          h('div', { class: 'native-device' }, [
-            h('iframe', { src: url, title: props.title + ' · 移动端预览', class: 'native-device-screen' })
-          ])
-        ]),
+        h('div', { class: 'native-demo-stage', hidden: source.value }, [device()]),
         h('div', { class: 'native-demo-source', hidden: !source.value }, slots.default?.())
       ])
   }

@@ -1,3 +1,6 @@
+import { ComponentWorkbench } from './ComponentWorkbench.ts'
+import { ApiPreview } from './ApiPreview.ts'
+import { ApiTable } from './ApiTable.ts'
 import DefaultTheme from 'vitepress/theme'
 import type { Theme } from 'vitepress'
 import { h } from 'vue'
@@ -18,6 +21,9 @@ export default {
       'sidebar-nav-after': () => h(DocsScrollView, { sidebar: true })
     }),
   enhanceApp({ app }) {
+    app.component('ComponentWorkbench', ComponentWorkbench)
+    app.component('ApiPreview', ApiPreview)
+    app.component('ApiTable', ApiTable)
     app.component('ReactDemo', ReactDemo)
     app.component('NativeDemo', NativeDemo)
     app.component('H5Preview', H5Preview)

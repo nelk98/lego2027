@@ -1,4 +1,5 @@
 import type { MarkdownOptions } from 'vitepress'
+import { apiTable } from './api-table.ts'
 import catalog from './catalog.ts'
 import { nativeCatalog } from './native-catalog.ts'
 
@@ -56,6 +57,16 @@ function reference(slug: string) {
   return ` · [${label}](https://${site}/docs/react/components/${target})`
 }
 
+function addWorkbench(source: string, platform: string, slug: string) {
+  const start = source.search(/^## API$/m)
+  if (start < 0) return source
+  const afterHeading = start + '## API'.length
+  const next = source.slice(afterHeading).search(/^## /m)
+  const end = next < 0 ? source.length : afterHeading + next
+  const widget = `<ComponentWorkbench platform="${platform}" slug="${slug}" key="workbench-${platform}-${slug}" />`
+  return source.slice(0, end).trimEnd() + '\n\n## 演练场\n\n' + widget + '\n\n' + source.slice(end)
+}
+
 export const componentDocs: NonNullable<MarkdownOptions['config']> = md => {
   md.core.ruler.before('block', 'lego-component-page', state => {
     const path = state.env.relativePath ?? ''
@@ -78,6 +89,7 @@ export const componentDocs: NonNullable<MarkdownOptions['config']> = md => {
         .replace(/^<<< \.\/demo\.tsx$/m, '')
         .replace(/^## /m, () => preview + '\n\n' + header + '\n\n## ')
         .replace(/^## API$/m, () => '## API\n\n完整类型见 `' + name + 'Props`。')
+      state.src = addWorkbench(state.src, 'native', nativeSlug)
       const next = nativeRelated[nativeSlug]
       if (next) state.src += `\n\n相关组件 · [${nativeTitles[next]}](../${next}/)\n`
       return
@@ -93,23 +105,10 @@ export const componentDocs: NonNullable<MarkdownOptions['config']> = md => {
     state.src = state.src
       .replace(/^## /m, () => header + '\n\n## ')
       .replace(/^## API$/m, () => '## API\n\n完整类型见 `' + type + '`。「—」表示无固定默认值。')
+    state.src = addWorkbench(state.src, 'web', slug)
     const next = related[slug]
     if (next) state.src += `\n\n相关组件 · [${titles[next]}](../${next}/)\n`
   })
 
-  // 窄屏按行展示时从真实表头生成字段名，避免列序变化或子类型表格误标。
-  md.core.ruler.after('inline', 'lego-api-labels', state => {
-    if (!/^(web|native)\//.test(state.env.relativePath ?? '')) return
-    let headers: string[] = []
-    let column = 0
-    state.tokens.forEach((token, index) => {
-      if (token.type === 'table_open') headers = []
-      if (token.type === 'tr_open') column = 0
-      if (token.type === 'th_open') {
-        token.attrSet('scope', 'col')
-        headers.push(state.tokens[index + 1].content)
-      }
-      if (token.type === 'td_open') token.attrSet('data-label', headers[column++] ?? '')
-    })
-  })
+  apiTable(md)
 }

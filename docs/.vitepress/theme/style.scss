@@ -5,7 +5,7 @@
 }
 
 // VitePress 的表单重置没有 CSS 层。只对示例控件及传送到 body 的弹层恢复 HeroUI 层。
-#app .demo-layout :is(button, input, textarea, h2, h3, p, a, ul, li, table, th, td, tr),
+#app :is(.demo-layout, .bench-stage) :is(button, input, textarea, h2, h3, p, a, ul, li, table, th, td, tr),
 .modal__dialog button {
   all: revert-layer;
 }

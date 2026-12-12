@@ -1,3 +1,8 @@
+---
+apiPreviews:
+  type: api/type.tsx
+---
+
 # Input 单行输入
 
 适合只需要输入框的场景。需要可见标签、说明或校验时优先使用 TextField。
