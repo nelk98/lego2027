@@ -1,0 +1,81 @@
+.bench-splitter {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  place-self: stretch;
+  min-width: 0;
+  min-height: 0;
+  touch-action: none;
+  user-select: none;
+  background-color: var(--surface);
+  background-image: linear-gradient(var(--bench-line, var(--border)), var(--bench-line, var(--border)));
+  background-repeat: no-repeat;
+  background-position: center;
+
+  &::before,
+  &::after {
+    content: '';
+  }
+
+  &::before {
+    position: absolute;
+    inset: 0;
+  }
+
+  &::after {
+    border-radius: 2px;
+    background: var(--muted);
+  }
+
+  &[data-axis='x'] {
+    cursor: col-resize;
+    background-size: 1px 100%;
+
+    &::after {
+      width: 3px;
+      height: 24px;
+    }
+  }
+
+  &[data-axis='y'] {
+    cursor: row-resize;
+    background-size: 100% 1px;
+
+    &::after {
+      width: 24px;
+      height: 3px;
+    }
+  }
+
+  &:is(:hover, :focus-visible, [data-dragging])::after {
+    background: var(--focus);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+}
+
+@media (pointer: coarse) {
+  .bench-splitter[data-axis='x']::before {
+    inset-inline: -7px;
+  }
+  .bench-splitter[data-axis='y']::before {
+    inset-block: -7px;
+  }
+}
+
+.bench-splitter-shield {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  touch-action: none;
+  user-select: none;
+  cursor: col-resize;
+
+  &[data-axis='y'] {
+    cursor: row-resize;
+  }
+}

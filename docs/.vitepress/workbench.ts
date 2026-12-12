@@ -2,6 +2,8 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
+import { buildWorkbenchEnvironment } from './workbench-environment.ts'
+import { inspectSource } from './theme/workbench-source.ts'
 import catalog from './catalog.ts'
 import { nativeCatalog } from './native-catalog.ts'
 import type { Plugin } from 'vite'
@@ -98,27 +100,62 @@ function fieldKind(type: ts.Type): Pick<WorkbenchField, 'kind' | 'options'> {
   return { kind: 'source' }
 }
 
-function bindingText(init: ts.JsxAttribute['initializer'], checker: ts.TypeChecker, file: ts.SourceFile) {
-  if (!init) return 'true'
-  if (ts.isStringLiteral(init)) return init.text
-  if (!ts.isJsxExpression(init)) return init.getText(file)
-  const expression = init.expression
-  if (!expression) return ''
-  if (ts.isIdentifier(expression)) {
-    const declaration = checker.getSymbolAtLocation(expression)?.valueDeclaration
-    if (
-      declaration &&
-      ts.isVariableDeclaration(declaration) &&
-      declaration.initializer &&
-      declaration.getSourceFile() === file
-    ) {
-      return declaration.initializer.getText(file)
-    }
-  }
-  return expression.getText(file)
+// 以锁定版本的平台类型为准，避免把表单字段、ARIA 或 RN 的通用属性逐个硬编码。
+function platformAttributes(program: ts.Program, from: string, platform: string) {
+  const pkg = platform === 'web' ? 'react' : 'react-native'
+  const typeName = platform === 'web' ? 'AllHTMLAttributes' : 'ViewProps'
+  const resolved = ts.resolveModuleName(pkg, from, program.getCompilerOptions(), ts.sys).resolvedModule
+  const source = resolved && program.getSourceFile(resolved.resolvedFileName)
+  const checker = program.getTypeChecker()
+  const module = source && checker.getSymbolAtLocation(source)
+  const props = module && checker.getExportsOfModule(module).find(symbol => symbol.name === typeName)
+  if (!props) throw new Error('无法读取平台属性类型 ' + pkg + '.' + typeName)
+  return new Set(checker.getPropertiesOfType(checker.getDeclaredTypeOfSymbol(props)).map(property => property.name))
 }
 
-function schema(program: ts.Program, id: string) {
+function fieldCategory(
+  property: ts.Symbol,
+  type: ts.Type,
+  platform: string,
+  platformNames: Set<string>
+): WorkbenchField['category'] {
+  const name = property.name
+  if (/^on[A-Z]/.test(name) && (type.isUnion() ? type.types : [type]).some(member => member.getCallSignatures().length))
+    return 'events'
+  if (/^(?:aria-|data-)/.test(name) || ['className', 'style', 'ref', 'key'].includes(name)) return 'attrs'
+  if (name === 'children') return 'props'
+
+  // 比较字段声明的来源而非示例是否使用它。Lego 重新定义的 name、title、value 等仍属于组件契约。
+  const forwarded =
+    property.declarations?.length &&
+    property.declarations.every(declaration => {
+      const path = declaration.getSourceFile().fileName
+      const owner = ts.isInterfaceDeclaration(declaration.parent) ? declaration.parent.name.text : ''
+      if (platform === 'native')
+        return (
+          path.includes('/node_modules/react-native/') &&
+          (platformNames.has(name) || /(?:Android|IOS)(?:Props)?$/.test(owner))
+        )
+
+      if (path.includes('/node_modules/@types/react/')) return owner.endsWith('Attributes')
+      if (
+        !platformNames.has(name) ||
+        !/\/node_modules\/(?:@react-types\/shared|react-aria(?:-components)?)\//.test(path)
+      )
+        return false
+      // React Aria 在 DOM 适配层重述部分 HTML 属性。其可控值、集合配置、render 插槽有各自的声明。
+      return (
+        owner.includes('DOM') ||
+        ['AriaBaseButtonProps', 'AriaSearchFieldProps', 'AriaTextFieldProps', 'FocusableProps', 'SlotProps'].includes(
+          owner
+        ) ||
+        (owner === 'InputProps' && name === 'placeholder')
+      )
+    })
+  return forwarded ? 'attrs' : 'props'
+}
+
+function schema(program: ts.Program, id: string, platform: string) {
   const file = program.getSourceFile(id)
   if (!file) throw new Error('示例未纳入 TypeScript 配置 ' + id)
   const checker = program.getTypeChecker()
@@ -127,29 +164,27 @@ function schema(program: ts.Program, id: string) {
   const name = (symbol.propertyName ?? symbol.name).text
   const props = checker.getExportsOfModule(pkg).find(s => s.name === name + 'Props')
   if (!props) throw new Error(name + ' 缺少公开的 Props 类型')
-  const attrs = new Map<string, string>()
-  for (const attr of tag.attributes.properties) {
-    if (!ts.isJsxAttribute(attr)) continue
-    const init = attr.initializer
-    attrs.set(attr.name.getText(file), bindingText(init, checker, file))
-  }
-  if (ts.isJsxOpeningElement(tag))
-    attrs.set('children', file.text.slice(tag.end, tag.parent.closingElement.getStart(file)).trim())
   const propsType = checker.getDeclaredTypeOfSymbol(props)
   const properties = new Map(checker.getPropertiesOfType(propsType).map(p => [p.name, p]))
   if (propsType.isUnion()) {
     for (const member of propsType.types)
       for (const p of checker.getPropertiesOfType(member)) if (!properties.has(p.name)) properties.set(p.name, p)
   }
-  return Array.from(properties.values(), property => {
+  const platformNames = platformAttributes(program, id, platform)
+  const fields = Array.from(properties.values(), property => {
     const type = checker.getTypeOfSymbolAtLocation(property, tag)
     return {
       name: property.name,
       type: checker.typeToString(type),
-      ...fieldKind(type),
-      binding: attrs.get(property.name)
+      category: fieldCategory(property, type, platform, platformNames),
+      ...fieldKind(type)
     } satisfies WorkbenchField
   })
+  return {
+    component: name,
+    fields,
+    inspection: inspectSource(file.text, name, '@lego/ui-' + platform)
+  }
 }
 
 function programFor(platform: string) {
@@ -191,7 +226,27 @@ export function workbench(): Plugin {
       }
     },
     configureServer(server) {
+      const environments = new Map<string, string>()
+      server.middlewares.use((req, res, next) => {
+        const match = /\/workbench-types\/(web|native)\.json$/.exec(req.url?.split('?')[0] ?? '')
+        if (!match) return next()
+        const platform = match[1] as 'web' | 'native'
+        try {
+          if (!environments.has(platform))
+            environments.set(platform, JSON.stringify(buildWorkbenchEnvironment(platform)))
+          res.setHeader('Content-Type', 'application/json; charset=utf-8')
+          res.setHeader('Cache-Control', 'no-cache')
+          res.end(environments.get(platform))
+        } catch (error) {
+          next(error)
+        }
+      })
       server.watcher.on('all', (_event, file: string) => {
+        if (
+          file.includes('/packages/') ||
+          /\/(?:pnpm-lock\.yaml|tsconfig[^/]*\.json|web-preview\/main\.tsx|native\/preview\.tsx)$/.test(file)
+        )
+          environments.clear()
         if (/\/native\/[\w-]+\/demo\.tsx$/.test(file)) syncNative(file)
       })
     },
@@ -215,7 +270,7 @@ export function workbench(): Plugin {
       if (query !== 'workbench-fields') return
       const platform = file.startsWith(native + '/') ? 'native' : 'web'
       if (!programs.has(platform)) programs.set(platform, programFor(platform))
-      return 'export default ' + JSON.stringify(schema(programs.get(platform)!, file))
+      return 'export default ' + JSON.stringify(schema(programs.get(platform)!, file, platform))
     },
     buildEnd() {
       programs.clear()

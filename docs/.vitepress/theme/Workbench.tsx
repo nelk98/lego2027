@@ -1,187 +1,105 @@
-import { PreviewBoundary } from './PreviewBoundary.tsx'
-import { useEffect, useId, useRef, useState, type ComponentType, type Context, type ReactNode } from 'react'
+import { useCallback, useState, type ComponentType, type Context } from 'react'
 import type { Documented } from './ComponentWorkbench.ts'
+import { PreviewBoundary } from './PreviewBoundary.tsx'
+import { WorkbenchFields } from './WorkbenchFields.tsx'
+import { WorkbenchFrame } from './WorkbenchFrame.tsx'
+import { WorkbenchLayout } from './WorkbenchLayout.tsx'
+import { useWorkbenchDraft, type Inspection } from './use-workbench-draft.ts'
 import type { Settings, WorkbenchField } from './workbench-types.ts'
-
-function NativeStage({ slug, settings }: { slug: string; settings: Settings }) {
-  const frame = useRef<HTMLIFrameElement>(null)
-  useEffect(() => {
-    const send = () =>
-      frame.current?.contentWindow?.postMessage({ type: 'lego-workbench-settings', settings }, location.origin)
-    const ready = (event: MessageEvent) => {
-      if (
-        event.source === frame.current?.contentWindow &&
-        event.origin === location.origin &&
-        event.data?.type === 'lego-workbench-ready'
-      )
-        send()
-    }
-    window.addEventListener('message', ready)
-    send()
-    return () => window.removeEventListener('message', ready)
-  }, [settings])
-  return (
-    <iframe
-      ref={frame}
-      title={slug + ' 原生演练场'}
-      src={import.meta.env.BASE_URL + 'native-preview.html?workbench=1&component=' + slug}
-    />
-  )
-}
-
-function Field({
-  field,
-  doc,
-  value,
-  set
-}: {
-  field: WorkbenchField
-  doc?: Documented[string]
-  value?: Settings[string]
-  set: (value?: Settings[string]) => void
-}) {
-  const id = useId()
-  const { name, kind, binding, options = [] } = field
-  const hint = binding ?? doc?.initial
-  const initial = !hint || hint === '—' ? '未设置' : hint
-  let control: ReactNode
-  if (kind === 'boolean' || kind === 'enum') {
-    const choices: (string | boolean | number)[] = kind === 'boolean' ? [true, false] : options
-    control = (
-      <select
-        id={id}
-        value={value === undefined ? '' : String(choices.indexOf(value))}
-        onChange={e => set(e.target.value === '' ? undefined : choices[Number(e.target.value)])}
-      >
-        <option value="">示例 · {initial}</option>
-        {choices.map((choice, i) => (
-          <option key={i} value={i}>
-            {String(choice)}
-          </option>
-        ))}
-      </select>
-    )
-  } else if (kind === 'source') {
-    control = <code className="bench-binding">{binding ?? field.type}</code>
-  } else {
-    control = (
-      <>
-        <input
-          id={id}
-          type={kind === 'number' ? 'number' : 'text'}
-          step={kind === 'number' ? 'any' : undefined}
-          list={options.length ? id + '-options' : undefined}
-          placeholder={initial}
-          value={value === undefined ? '' : String(value)}
-          onChange={e => {
-            if (kind !== 'number') set(e.target.value)
-            else set(Number.isFinite(e.target.valueAsNumber) ? e.target.valueAsNumber : undefined)
-          }}
-        />
-        {options.length > 0 && (
-          <datalist id={id + '-options'}>
-            {options.map(v => (
-              <option key={v} value={v} />
-            ))}
-          </datalist>
-        )}
-      </>
-    )
-  }
-  return (
-    <div className="bench-field">
-      <label htmlFor={id}>{name}</label>
-      {doc?.note && <small>{doc.note}</small>}
-      {control}
-    </div>
-  )
-}
 
 export function Workbench({
   fields,
   documented,
   slug,
+  component,
+  source,
+  inspection,
   demo
 }: {
   fields: WorkbenchField[]
   documented: Documented
   slug: string
+  component: string
+  source: string
+  inspection: Inspection
   demo?: { default: ComponentType; Settings: Context<Settings> }
 }) {
-  const [settings, setSettings] = useState<Settings>({})
-  const [search, setSearch] = useState('')
-  const query = search.trim().toLowerCase()
-  const byName = new Map(fields.map(f => [f.name, f]))
-  const common = Object.keys(documented).flatMap(name => byName.get(name) ?? [])
-  common.push(...fields.filter(f => !Object.hasOwn(documented, f.name) && f.binding !== undefined))
-  const extra = fields.filter(f => !common.includes(f))
-  function render(field: WorkbenchField) {
-    return (
-      <Field
-        key={field.name}
-        field={field}
-        doc={documented[field.name]}
-        value={settings[field.name]}
-        set={value =>
-          setSettings(previous => {
-            const next = { ...previous }
-            if (value === undefined) delete next[field.name]
-            else next[field.name] = value
-            return next
-          })
-        }
-      />
-    )
-  }
-  const matches = query
-    ? fields.filter(f => (f.name + ' ' + (documented[f.name]?.note ?? '')).toLowerCase().includes(query))
-    : common
-  return (
-    <div className="bench-layout">
-      <div className="bench-preview">
-        <strong>组件预览</strong>
-        <div className="bench-stage">
-          {demo ? (
-            <PreviewBoundary settings={settings}>
-              <demo.Settings.Provider value={settings}>
-                <demo.default />
-              </demo.Settings.Provider>
-            </PreviewBoundary>
-          ) : (
-            <NativeStage slug={slug} settings={settings} />
-          )}
-        </div>
-      </div>
-      <div className="bench-config">
-        <header>
-          <strong>完整配置</strong>
-          <button type="button" disabled={!Object.keys(settings).length} onClick={() => setSettings({})}>
-            重置配置
-          </button>
-        </header>
-        <input
-          type="search"
-          aria-label="筛选配置属性"
-          placeholder="按属性名或说明筛选"
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-        />
-        <div className="bench-fields">
-          {matches.map(render)}
-          {query && !matches.length && <p>没有匹配的属性</p>}
-          {!query && extra.length > 0 && <ExtraFields fields={extra} render={render} />}
-        </div>
-      </div>
-    </div>
-  )
-}
+  const draft = useWorkbenchDraft(source, component, demo ? '@lego/ui-web' : '@lego/ui-native', inspection)
+  const [result, setResult] = useState<{ revision: number; error?: string }>()
+  const onResult = useCallback((revision: number, error?: string) => setResult({ revision, error }), [])
+  const runtimeError = result?.revision === draft.preview.revision ? result.error : ''
+  const error = draft.compileError || runtimeError || draft.loadingError
+  const location = draft.compileError.match(/\((\d+):(\d+)\)/)
+  const waitingForFrame = (!demo || draft.preview.code !== null) && result?.revision !== draft.preview.revision
 
-function ExtraFields({ fields, render }: { fields: WorkbenchField[]; render: (field: WorkbenchField) => ReactNode }) {
-  const [open, setOpen] = useState(false)
   return (
-    <details onToggle={e => setOpen(e.currentTarget.open)}>
-      <summary>更多属性（{fields.length}）</summary>
-      {open && fields.map(render)}
-    </details>
+    <WorkbenchLayout
+      component={component}
+      native={!demo}
+      updating={!error && (draft.pending || waitingForFrame)}
+      dirty={draft.dirty}
+      changedFields={draft.changedFields}
+      reset={draft.reset}
+      resetFields={draft.resetFields}
+      preview={
+        demo && draft.preview.code === null ? (
+          <PreviewBoundary settings={draft.preview.settings}>
+            <demo.Settings.Provider value={draft.preview.settings}>
+              <demo.default />
+            </demo.Settings.Provider>
+          </PreviewBoundary>
+        ) : (
+          <WorkbenchFrame slug={slug} native={!demo} preview={draft.preview} onResult={onResult} />
+        )
+      }
+      fields={
+        <>
+          <fieldset
+            className="bench-fields-body"
+            hidden={!draft.inspection.found}
+            disabled={draft.pending || Boolean(draft.compileError)}
+            aria-busy={draft.pending}
+          >
+            <WorkbenchFields
+              fields={fields}
+              documented={documented}
+              bindings={draft.inspection.bindings}
+              settings={draft.settings}
+              onChange={draft.changeField}
+            />
+          </fieldset>
+          {!draft.inspection.found && (
+            <p className="bench-notice" role="status">
+              {draft.compileError ? '请在代码面板修正示例。' : '当前代码中找不到可配置的 ' + component + ' 组件。'}
+            </p>
+          )}
+        </>
+      }
+      code={
+        <>
+          {error && (
+            <p role="alert" className="bench-error">
+              {location && <strong>第 {location[1]} 行 · </strong>}
+              {error}
+            </p>
+          )}
+          {draft.Editor ? (
+            <draft.Editor
+              platform={demo ? 'web' : 'native'}
+              source={draft.source}
+              onEdit={draft.edit}
+              error={draft.compileError}
+              errorLine={location ? Number(location[1]) : undefined}
+            />
+          ) : (
+            !draft.loadingError && (
+              <p className="bench-notice" role="status">
+                正在加载编辑器…
+              </p>
+            )
+          )}
+        </>
+      }
+    />
   )
 }

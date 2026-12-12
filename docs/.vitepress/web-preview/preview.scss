@@ -1,0 +1,22 @@
+body {
+  margin: 0;
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+  background: transparent;
+  color: var(--foreground);
+}
+#root {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  align-content: center;
+  gap: 10px;
+  box-sizing: border-box;
+  min-height: 100dvh;
+  padding: 10px 16px;
+  > * {
+    max-width: 100%;
+  }
+}

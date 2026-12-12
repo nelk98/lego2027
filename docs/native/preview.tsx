@@ -1,9 +1,14 @@
 import './global.css'
-import { PreviewBoundary } from '../.vitepress/theme/PreviewBoundary.tsx'
+import { LivePreview } from '../.vitepress/theme/LivePreview.tsx'
+import type { Settings } from '../.vitepress/theme/workbench-types.ts'
+import * as React from 'react'
+import * as jsx from 'react/jsx-runtime'
+import * as Native from 'react-native'
+import * as Lego from '@lego/ui-native'
 import { PreviewColors } from './PreviewColors.tsx'
 import { Uniwind } from 'uniwind'
 import { registerRootComponent } from 'expo'
-import { useEffect, useState, useSyncExternalStore, type Context, type ComponentType } from 'react'
+import { useState, useCallback, useSyncExternalStore, type Context, type ComponentType } from 'react'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { NativeThemeProvider } from '@lego/ui-native'
@@ -18,7 +23,7 @@ declare const require: {
     pattern: RegExp
   ): {
     keys(): string[]
-    (path: string): { default: ComponentType; Settings?: Context<Record<string, unknown>> }
+    (path: string): { default: ComponentType; Settings?: Context<Settings> }
   }
 }
 const demos = require.context('.', true, /^\.\/[^/]+\/(?:demo|api\/[\w-]+)\.tsx$/)
@@ -30,36 +35,14 @@ const benchPath = './' + slug + '.tsx'
 const bench = params.has('workbench') && benches.keys().includes(benchPath) ? benches(benchPath) : undefined
 const Demo = bench?.default ?? (demos.keys().includes(path) ? demos(path).default : undefined)
 
-function Example() {
-  const [settings, setSettings] = useState<Record<string, unknown>>({})
-  useEffect(() => {
-    if (!bench) return
-    function receive(event: MessageEvent) {
-      if (event.origin === location.origin && event.source === parent && event.data?.type === 'lego-workbench-settings')
-        setSettings(event.data.settings)
-    }
-    window.addEventListener('message', receive)
-    parent.postMessage({ type: 'lego-workbench-ready' }, location.origin)
-    return () => window.removeEventListener('message', receive)
-  }, [])
-  if (!Demo) return '找不到此组件示例。'
-  return bench?.Settings ? (
-    <PreviewBoundary settings={settings}>
-      <bench.Settings.Provider value={settings}>
-        <Demo />
-      </bench.Settings.Provider>
-    </PreviewBoundary>
-  ) : (
-    <Demo />
-  )
-}
+const modules = { react: React, 'react/jsx-runtime': jsx, 'react-native': Native, '@lego/ui-native': Lego }
 const titles = Object.assign({}, ...Object.values(nativeCatalog)) as Record<string, string>
 const title = titles[slug]?.split(' ')[0] ?? 'Native'
 document.title = title + ' · Lego'
 
 const media = matchMedia('(prefers-color-scheme: dark)')
 function mode(): 'light' | 'dark' {
-  const stored = localStorage.getItem('vitepress-theme-appearance')
+  const stored = !bench && localStorage.getItem('vitepress-theme-appearance')
   return stored === 'dark' || (stored !== 'light' && media.matches) ? 'dark' : 'light'
 }
 Uniwind.setTheme(mode())
@@ -76,7 +59,14 @@ function subscribe(notify: () => void) {
   }
 }
 function Preview() {
-  const theme = { ...defaultTheme, mode: useSyncExternalStore(subscribe, mode) }
+  const stored = useSyncExternalStore(subscribe, mode)
+  const [frameMode, setFrameMode] = useState<'light' | 'dark'>()
+  const receiveTheme = useCallback((dark: boolean) => {
+    const next = dark ? 'dark' : 'light'
+    Uniwind.setTheme(next)
+    setFrameMode(next)
+  }, [])
+  const theme = { ...defaultTheme, mode: frameMode ?? stored }
   const colors = getNativeComponentTheme(theme)
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
@@ -86,7 +76,13 @@ function Preview() {
             <main className="native-screen" style={{ backgroundColor: colors.background, color: colors.text }}>
               <header className="native-screen-heading">{title}</header>
               <div className="native-demo-content">
-                <Example />
+                {bench ? (
+                  <LivePreview modules={modules} initialDemo={bench} onTheme={receiveTheme} />
+                ) : Demo ? (
+                  <Demo />
+                ) : (
+                  '找不到此组件示例。'
+                )}
               </div>
             </main>
           </NativeThemeProvider>

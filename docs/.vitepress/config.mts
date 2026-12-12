@@ -1,4 +1,6 @@
+import { webRuntime, exportWebRuntime } from './web-runtime.ts'
 import { nativeRuntime, exportNativeRuntime } from './native-runtime.ts'
+import { exportWorkbenchEnvironments } from './workbench-environment.ts'
 import { workbench } from './workbench.ts'
 import playground from './playground.ts'
 import { defineConfig } from 'vitepress'
@@ -17,7 +19,9 @@ export default defineConfig({
   outDir: process.env.LEGO_RELEASE === '1' ? 'dist' : '.cache/site',
   cacheDir: '.cache/vitepress',
   srcExclude: ['**/.cache/**', '**/.expo/**', 'dist/**'],
-  buildEnd(site) {
+  async buildEnd(site) {
+    exportWorkbenchEnvironments(site.outDir)
+    await exportWebRuntime(site.outDir)
     exportNativeRuntime(site.outDir)
   },
   themeConfig: {
@@ -94,12 +98,12 @@ export default defineConfig({
     outline: { label: '本页内容' }
   },
   vite: {
-    plugins: [workbench(), nativeRuntime(), playground, tailwind()],
+    plugins: [workbench(), webRuntime(), nativeRuntime(), playground, tailwind()],
     esbuild: { jsx: 'automatic', jsxImportSource: 'react' },
     // 首次调参前预构建 React 与高亮依赖，避免开发服务器刷新并丢失示例状态。
     optimizeDeps: {
       entries: ['web/**/*.tsx', '.vitepress/theme/*.ts', '.vitepress/theme/*.tsx'],
-      include: ['react', 'react-dom/client', 'react/jsx-runtime', 'react/jsx-dev-runtime']
+      include: ['react', 'react-dom/client', 'react/jsx-runtime', 'react/jsx-dev-runtime', 'typescript']
     },
     resolve: { dedupe: ['react', 'react-dom'] },
     define: { __H5_URL__: JSON.stringify(process.env.LEGO_DOCS_H5_URL || '') }

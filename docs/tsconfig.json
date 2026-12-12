@@ -8,5 +8,10 @@
       "react/jsx-dev-runtime": ["./node_modules/@types/react/jsx-dev-runtime.d.ts"]
     }
   },
-  "include": ["web/**/*.tsx", ".vitepress/theme/**/*.ts", ".vitepress/theme/**/*.tsx"]
+  "include": [
+    "web/**/*.tsx",
+    ".vitepress/theme/**/*.ts",
+    ".vitepress/theme/**/*.tsx",
+    ".vitepress/web-preview/**/*.tsx"
+  ]
 }

@@ -24,6 +24,16 @@ try {
   page.setDefaultTimeout(10000)
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
+  if (!process.argv.includes('--workbench')) await checkDocs(page, origin, errors)
+  await checkWorkbench(page, origin)
+  assert.deepEqual(errors, [])
+  console.log('文档演练场编辑与实时预览检查通过')
+} finally {
+  await browser.close()
+  await server?.close()
+}
+
+async function checkDocs(page, origin, errors) {
   const example = (name = 'demo') => page.locator('[data-example="' + name + '"]')
   const stage = example().locator('.lego-demo-stage')
   const button = name => page.getByRole('button', { name, exact: true })
@@ -575,21 +585,21 @@ try {
   const bench = page.getByRole('region', { name: '组件演练场' })
   const benchStage = bench.locator('.bench-stage')
   await page.goto(new URL('web/input/#演练场', origin).href)
+  await bench.getByLabel('筛选配置属性').fill('placeholder')
   await bench.getByLabel('placeholder', { exact: true }).fill('演练输入')
   await benchStage.getByPlaceholder('演练输入').fill('abc')
   await benchStage.getByText('3 字').waitFor()
+  await bench.getByLabel('筛选配置属性').fill('')
+  await bench.getByRole('tab', { name: 'Events', exact: true }).click()
   await bench.getByLabel('筛选配置属性').fill('autoComplete')
   await bench.getByLabel('autoComplete', { exact: true }).waitFor()
-  assert.ok(
-    await bench
-      .locator('.bench-config')
-      .evaluate(el => el.getBoundingClientRect().top >= el.previousElementSibling.getBoundingClientRect().bottom - 1)
-  )
+  await checkWorkbenchLayout(bench, true)
   await bench.getByRole('button', { name: '重置配置' }).click()
   assert.equal(await benchStage.getByPlaceholder('输入内容').inputValue(), 'abc')
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   await page.setViewportSize({ width: 1784, height: 925 })
   await page.goto(new URL('web/button/#演练场', origin).href)
+  await bench.getByRole('tab', { name: 'Props', exact: true }).click()
   await bench.getByLabel('size', { exact: true }).selectOption({ label: 'large' })
   const liveButton = benchStage.getByRole('button')
   assert.equal(await liveButton.getAttribute('data-size'), 'large')
@@ -598,11 +608,7 @@ try {
   await liveButton.getByText('点击次数 1').waitFor()
   await bench.getByLabel('loading', { exact: true }).selectOption({ label: 'true' })
   assert.ok(await liveButton.isDisabled())
-  assert.ok(
-    await bench
-      .locator('.bench-config')
-      .evaluate(el => el.getBoundingClientRect().left >= el.previousElementSibling.getBoundingClientRect().right - 1)
-  )
+  await checkWorkbenchLayout(bench, false)
   await bench.getByRole('button', { name: '重置配置' }).click()
   assert.ok(await liveButton.isEnabled())
   assert.equal(await liveButton.getAttribute('data-size'), 'medium')
@@ -844,6 +850,7 @@ try {
       await bench.scrollIntoViewIfNeeded()
       const nativeStage = bench.frameLocator('iframe')
       await nativeStage.getByText('Small', { exact: true }).waitFor()
+      await bench.getByRole('tab', { name: 'Props', exact: true }).click()
       await bench.getByLabel('children', { exact: true }).fill('演练标签')
       await nativeStage.getByText('演练标签', { exact: true }).waitFor()
       await preview.getByText('Small', { exact: true }).waitFor()
@@ -915,7 +922,359 @@ try {
   }
   assert.deepEqual(errors, [])
   console.log('文档示例、主题与切页检查通过')
-} finally {
-  await browser.close()
-  await server?.close()
+}
+
+async function checkWorkbenchLayout(bench, narrow) {
+  const boxes = await bench.evaluate(root => {
+    const box = selector => root.querySelector(selector).getBoundingClientRect().toJSON()
+    return { preview: box('.bench-stage'), fields: box('.bench-fields-panel'), code: box('.bench-code-panel') }
+  })
+  const { preview, fields, code } = boxes
+  assert.ok(preview.height > 0 && fields.height > 0 && code.height > 0)
+  assert.ok(preview.bottom <= fields.top + 1 && preview.bottom <= code.top + 1, '预览在属性和代码上方')
+  if (narrow) {
+    assert.ok(fields.bottom <= code.top + 1 && Math.abs(fields.left - code.left) < 2, '窄屏依次展示三个面板')
+  } else {
+    assert.ok(fields.right <= code.left + 1 && Math.abs(fields.top - code.top) < 2, '桌面底部左属性、右代码')
+  }
+}
+
+async function checkWorkbench(page, origin) {
+  const bench = page.locator('.bench-workspace:visible')
+  const stage = bench.locator('.bench-stage')
+  const action = name => bench.getByRole('button', { name, exact: true })
+  const editor = bench.getByRole('textbox', { name: '示例代码', exact: true })
+  const status = bench.getByRole('alert')
+  const dialog = page.getByRole('dialog')
+  const heightSplit = bench.getByRole('separator', { name: '调整预览高度', exact: true })
+  const fieldSplit = bench.getByRole('separator', { name: '调整属性面板尺寸', exact: true })
+
+  async function resizePanels(narrow) {
+    await checkWorkbenchLayout(bench, narrow)
+    for (const [split, panel, vertical] of [
+      [heightSplit, bench.locator('.bench-preview'), false],
+      [fieldSplit, bench.locator('.bench-fields-panel'), !narrow]
+    ]) {
+      assert.equal(await split.getAttribute('aria-orientation'), vertical ? 'vertical' : 'horizontal')
+      const length = async () => (await panel.boundingBox())[vertical ? 'width' : 'height']
+      const initial = await length()
+      await split.press(vertical ? 'ArrowRight' : 'ArrowDown')
+      const withKey = await length()
+      assert.ok(withKey > initial, '方向键增大相邻面板尺寸')
+      await split.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+      const box = await split.boundingBox()
+      const x = box.x + box.width / 2
+      const y = box.y + box.height / 2
+      await page.mouse.move(x, y)
+      await page.mouse.down()
+      await page.mouse.move(x + (vertical ? 25 : 0), y + (vertical ? 0 : 25), { steps: 4 })
+      await page.mouse.up()
+      assert.ok((await length()) > withKey + 10, '拖动分隔线增大相邻面板尺寸')
+    }
+    await checkWorkbenchLayout(bench, narrow)
+  }
+
+  async function checkExpansion(content, viaEscape) {
+    const inputNode = await editor.elementHandle()
+    const frame = stage.locator('iframe')
+    const frameNode = (await frame.count()) ? await frame.elementHandle() : null
+    const ratios = async () => Promise.all([heightSplit, fieldSplit].map(split => split.getAttribute('aria-valuenow')))
+    const before = await ratios()
+    assert.ok(before.every(value => value !== null && Number.isFinite(Number(value))))
+    await action('放大').click()
+    await dialog.waitFor()
+    await content.waitFor()
+    assert.ok(await inputNode.evaluate(node => node.isConnected))
+    if (frameNode) assert.ok(await frameNode.evaluate(node => node.isConnected))
+    if (viaEscape) await page.keyboard.press('Escape')
+    else await action('收起').click()
+    await dialog.waitFor({ state: 'hidden' })
+    await content.waitFor()
+    assert.deepEqual(await ratios(), before, '收起后保留分隔线比例')
+    assert.ok(await inputNode.evaluate(node => node.isConnected))
+    if (frameNode) assert.ok(await frameNode.evaluate(node => node.isConnected))
+  }
+
+  async function copySource() {
+    await page.evaluate(() => navigator.clipboard.writeText(''))
+    await action('复制代码').click()
+    const result = await page.waitForFunction(async () => (await navigator.clipboard.readText()) || false)
+    return result.jsonValue()
+  }
+
+  async function replaceSource(source) {
+    await page.evaluate(text => navigator.clipboard.writeText(text), source)
+    await editor.press('ControlOrMeta+a')
+    await editor.press('ControlOrMeta+v')
+  }
+
+  async function checkAttributePosition(source) {
+    const tab = name => bench.getByRole('tab', { name, exact: true })
+    await tab('Attrs').click()
+    const form = bench.getByLabel('form', { exact: true })
+    await form.evaluate(input => input.scrollIntoView({ block: 'center', behavior: 'instant' }))
+    const inputNode = await form.elementHandle()
+    const scroller = await inputNode.evaluateHandle(input => {
+      for (let node = input.parentElement; node; node = node.parentElement)
+        if (node.scrollHeight > node.clientHeight && ['auto', 'scroll'].includes(getComputedStyle(node).overflowY))
+          return node
+      throw new Error('form 字段没有可滚动的属性列表')
+    })
+    function snapshot() {
+      return scroller.evaluate(node => ({
+        mounted: node.isConnected,
+        scroll: node.scrollTop,
+        names: Array.from(node.querySelectorAll('.bench-property-name > :first-child'), item => item.textContent)
+      }))
+    }
+    const initial = await snapshot()
+    const index = initial.names.indexOf('form')
+    assert.ok(initial.scroll > 0 && index > 0 && index < initial.names.length - 1, 'form 位于滚动列表中部')
+    const neighbors = initial.names.slice(index - 1, index + 2)
+    async function checkPosition(value) {
+      assert.equal(await tab('Attrs').getAttribute('aria-selected'), 'true')
+      assert.ok(await inputNode.evaluate(input => input.isConnected), '编辑源码时保留 form 输入框')
+      if (value !== undefined) assert.equal(await form.inputValue(), value)
+      const current = await snapshot()
+      assert.ok(current.mounted, '保留属性列表实例')
+      assert.deepEqual(current.names.slice(index - 1, index + 2), neighbors, 'form 前后的字段稳定')
+      assert.deepEqual(current.names, initial.names, '字段绑定变化不会重排 Attrs')
+      assert.ok(Math.abs(current.scroll - initial.scroll) <= 1, '编辑过程中保持属性列表的滚动位置')
+    }
+    const bare = source.replace('<Button ', '<Button form ')
+    await replaceSource(bare)
+    await editor
+      .locator('.cm-lintRange-error')
+      .filter({ hasText: /^form$/ })
+      .first()
+      .waitFor()
+    await checkPosition()
+    const withForm = bare.replace('<Button form ', '<Button form="checkout" ')
+    await replaceSource(withForm)
+    const preview = stage.frameLocator('iframe')
+    await preview.locator('button[form="checkout"]').waitFor()
+    await checkPosition('checkout')
+    await replaceSource(withForm.replace('form="checkout"', 'form={'))
+    await status.waitFor()
+    await checkPosition('checkout')
+    await replaceSource(withForm.replace('checkout', 'review'))
+    await preview.locator('button[form="review"]').waitFor()
+    await checkPosition('review')
+    await replaceSource(source)
+    await stage.getByRole('button', { name: '点击次数 0' }).waitFor()
+    assert.equal(await stage.getByRole('button').getAttribute('form'), null)
+    await checkPosition('')
+
+    await form.fill('order-form')
+    assert.match(await copySource(), /form=.*order-form/)
+    assert.equal(await stage.getByRole('button').getAttribute('form'), 'order-form')
+    await checkPosition('order-form')
+    await tab('Events').click()
+    await bench.locator('.bench-property-name').getByText('onPress', { exact: true }).waitFor()
+    await action('恢复示例').click()
+    await tab('Props').click()
+  }
+
+  async function checkTypeHints(platform, sizes) {
+    const prefix = `import { Button } from '@lego/ui-${platform}'\nexport default () => <Button `
+    const choices = page.locator('.cm-tooltip-autocomplete:visible .cm-completionLabel')
+    const diagnostics = editor.locator('.cm-lintRange-error, .cm-lintPoint-error')
+    // 粘贴完整 JSX 后，用方向键把光标移到标记处，保留光标后的引号和闭合标签。
+    async function placeCursor(fragment) {
+      const [before, after] = fragment.split('|')
+      await replaceSource(prefix + before + after)
+      for (let i = 0; i < after.length; i++) await editor.press('ArrowLeft')
+    }
+
+    await placeCursor('| />')
+    await page.keyboard.type('siz')
+    await choices.filter({ hasText: /^size$/ }).waitFor()
+    await editor.press('Escape')
+
+    await placeCursor('size="|" />')
+    if (platform === 'native') await action('类型提示').click()
+    else await editor.press('Control+Space')
+    await choices.first().waitFor()
+    const labels = (await choices.allTextContents()).map(text => text.replace(/^["']|["']$/g, '')).sort()
+    assert.deepEqual(labels, [...sizes].sort(), platform + ' Button 的 size 候选项')
+    if (platform === 'web') {
+      await choices.filter({ hasText: /^large$/ }).click()
+      assert.equal(await copySource(), prefix + 'size="large" />')
+      await stage.frameLocator('iframe').locator('button[data-size="large"]').waitFor()
+    } else {
+      await editor.press('Escape')
+    }
+
+    for (const [invalid, detail] of [
+      ['size="oversized"', 'oversized'],
+      ['typoProp={true}', 'typoProp']
+    ]) {
+      await replaceSource(prefix + invalid + ' />')
+      await diagnostics.first().hover()
+      await page.locator('.cm-tooltip-lint .cm-diagnosticText:visible').filter({ hasText: detail }).first().waitFor()
+      await replaceSource(prefix + `size="${sizes[0]}" />`)
+      await diagnostics.first().waitFor({ state: 'hidden' })
+    }
+
+    const tag = editor
+      .locator('.cm-line')
+      .filter({ hasText: 'export default' })
+      .locator('span')
+      .filter({ hasText: /^Button$/ })
+    await tag.last().hover()
+    const signature = page.locator('.cm-tooltip-hover:visible').filter({ hasText: 'ButtonProps' })
+    await signature.waitFor()
+    assert.match(await signature.innerText(), /Button/)
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(new URL('web/input/#演练场', origin).href)
+  await bench.getByLabel('筛选配置属性').fill('placeholder')
+  await bench.getByLabel('placeholder', { exact: true }).fill('演练输入')
+  await stage.getByPlaceholder('演练输入').fill('abc')
+  await editor.and(bench.locator('.cm-content[contenteditable="true"]')).waitFor()
+  const tokens = editor.locator('.cm-line span')
+  await tokens
+    .filter({ hasText: /^import$/ })
+    .first()
+    .waitFor()
+  assert.ok(await tokens.evaluateAll(nodes => new Set(nodes.map(node => getComputedStyle(node).color)).size > 1))
+  assert.match(await copySource(), /演练输入/)
+  await resizePanels(true)
+  await checkExpansion(stage.getByText('3 字'), false)
+  const search = bench.getByLabel('筛选配置属性')
+  await search.fill('')
+  await bench.getByRole('tab', { name: 'Events', exact: true }).click()
+  await search.fill('autoComplete')
+  await bench.getByLabel('autoComplete', { exact: true }).waitFor()
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  assert.equal(await stage.getByPlaceholder('演练输入').inputValue(), 'abc')
+
+  await page.setViewportSize({ width: 1366, height: 900 })
+  await page.mouse.move(0, 0)
+  await page.goto(new URL('web/button/#演练场', origin).href)
+  const original = await copySource()
+  const isTypeWorker = worker => worker.url().includes('workbench-language.worker')
+  assert.equal(page.workers().filter(isTypeWorker).length, 0, '展示及复制代码时延迟加载类型服务')
+  const size = bench.getByLabel('size', { exact: true })
+  await size.selectOption({ label: 'large' })
+  const fromPanel = await copySource()
+  assert.match(fromPanel, /size=.*?large/)
+  const edited = fromPanel.replace('n + 1', 'n + 2').replace('large', 'small')
+  const typeWorker = page.waitForEvent('worker', { predicate: isTypeWorker })
+  await replaceSource(edited)
+  await typeWorker
+  await editor.press('ControlOrMeta+z')
+  assert.equal(await copySource(), fromPanel)
+  await editor.press('ControlOrMeta+Shift+z')
+  assert.equal(await copySource(), edited)
+  // 键盘编辑会从 CodeMirror 文档更新同一份草稿。
+  await replaceSource(edited + '\n// key')
+  await page.keyboard.type('board')
+  assert.equal(await copySource(), edited + '\n// keyboard')
+  const web = stage.frameLocator('iframe')
+  const counter = web.getByRole('button', { name: '点击次数 0' })
+  await counter.click()
+  const two = web.getByRole('button', { name: '点击次数 2' })
+  await two.waitFor()
+  assert.equal(await two.getAttribute('data-size'), 'small')
+  await resizePanels(false)
+  await checkExpansion(two, true)
+
+  assert.match(await size.locator('option:checked').innerText(), /small/)
+  await size.selectOption({ label: 'medium' })
+  // 通过面板改配置时复用组件实例，保留刚才的点击计数。
+  await two.and(web.locator('[data-size="medium"]')).waitFor()
+  const combined = await copySource()
+  assert.match(combined, /n \+ 2/)
+  assert.match(combined, /size=.*?medium/)
+
+  await replaceSource(combined + '\nexport const unfinished =')
+  await status.waitFor()
+  assert.match(await status.innerText(), /第 \d+ 行/)
+  assert.equal(await editor.getAttribute('aria-invalid'), 'true')
+  const errorLine = editor.locator('.cm-line').filter({ hasText: 'export const unfinished =' })
+  await errorLine.locator('.cm-lintRange-error, .cm-lintPoint-error').waitFor()
+  await bench.locator('.cm-lint-marker-error').waitFor()
+  await two.waitFor()
+  await replaceSource(combined.replace('n + 2', 'n + 4'))
+  await replaceSource(combined.replace('n + 2', 'n + 5').replace('点击次数', '最新次数'))
+  await web.getByRole('button', { name: '最新次数 0' }).click()
+  await web.getByRole('button', { name: '最新次数 5' }).waitFor()
+  await status.waitFor({ state: 'hidden' })
+
+  const form = `import { useState } from 'react'
+export default function Demo() {
+  const [submitted, setSubmitted] = useState(false)
+  return <form onSubmit={event => { event.preventDefault(); setSubmitted(true) }}>
+    <button type="submit">提交示例</button>{submitted && <output>已提交示例</output>}
+  </form>
+}`
+  await replaceSource(form)
+  await web.getByRole('button', { name: '提交示例' }).click()
+  await web.getByText('已提交示例').waitFor()
+  await bench.getByText(/找不到可配置的 Button/).waitFor()
+  await action('恢复示例').click()
+  assert.equal(await copySource(), original)
+  await stage.getByRole('button', { name: '点击次数 0' }).click()
+  await stage.getByRole('button', { name: '点击次数 1' }).waitFor()
+  await checkAttributePosition(original)
+  await action('放大').click()
+  await dialog.waitFor()
+  await checkTypeHints('web', ['small', 'medium', 'large'])
+  await action('收起').click()
+  await dialog.waitFor({ state: 'hidden' })
+
+  await page.goto(new URL('web/select/#演练场', origin).href)
+  await action('放大').click()
+  await stage.getByRole('button').click()
+  await page.getByRole('option', { name: '卡片' }).click()
+  await stage
+    .locator('output')
+    .filter({ hasText: /^card$/ })
+    .waitFor()
+  await action('收起').click()
+  await stage
+    .locator('output')
+    .filter({ hasText: /^card$/ })
+    .waitFor()
+
+  await page.goto(new URL('web/dialog/#演练场', origin).href)
+  await action('放大').click()
+  await stage.getByRole('button', { name: '打开预览' }).click()
+  const nested = page.getByRole('dialog', { name: '预览设置' })
+  await nested.waitFor()
+  await page.keyboard.press('Escape')
+  await nested.waitFor({ state: 'hidden' })
+  await action('收起').click()
+
+  await page.goto(new URL('web/breadcrumbs/#演练场', origin).href)
+  const crumbs = (await copySource()).replace('面包屑', '编辑后的面包屑')
+  await replaceSource(crumbs)
+  await web.getByRole('link', { name: '组件' }).click()
+  await replaceSource(crumbs.replace('编辑后的面包屑', '仍可编辑'))
+  await web.getByText('仍可编辑').waitFor()
+
+  await page.goto(new URL('native/button/#演练场', origin).href)
+  const nativeOriginal = await copySource()
+  const nativeDraft =
+    "import { useState } from 'react'\n" +
+    nativeOriginal
+      .replace('function ButtonDemo() {', 'function ButtonDemo() {\n  const [count, setCount] = useState(0)')
+      .replace('<Button key=', '<Button onPress={() => setCount(n => n + 1)} key=')
+      .replace('{label}\n', '{label} {count}\n')
+  await replaceSource(nativeDraft)
+  const native = stage.frameLocator('iframe')
+  await native.getByRole('button', { name: 'Primary 0', exact: true }).click()
+  const one = native.getByRole('button', { name: 'Primary 1', exact: true })
+  await one.waitFor()
+  await checkExpansion(one, false)
+  await size.selectOption({ label: 'sm' })
+  await native.getByRole('button', { name: 'Primary 1', exact: true }).click()
+  await native.getByRole('button', { name: 'Primary 2', exact: true }).waitFor()
+  assert.match(await copySource(), /size=.*?sm/)
+  await action('恢复示例').click()
+  assert.equal(await copySource(), nativeOriginal)
+  await native.getByRole('button', { name: 'Primary', exact: true }).waitFor()
+  await checkTypeHints('native', ['sm', 'md', 'lg'])
 }
